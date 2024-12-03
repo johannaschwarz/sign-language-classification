@@ -1,5 +1,5 @@
 [tool.poetry]
-name = "sl-detection"
+name = "sldetection"
 version = "0.1.0"
 description = "A sign language model"
 authors = [
