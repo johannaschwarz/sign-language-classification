@@ -2,7 +2,10 @@
 name = "sl-detection"
 version = "0.1.0"
 description = "A sign language model"
-authors = ["Johanna Schwarz <johanna@schwarzweb.de", "Niklas Rousset <niklas.rousset@gmail.com>"]
+authors = [
+    "Johanna Schwarz <johanna@schwarzweb.de>", 
+    "Niklas Rousset <niklas.rousset@gmail.com>",
+]
 readme = "README.md"
 
 [tool.poetry.dependencies]
