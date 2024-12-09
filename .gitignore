@@ -1,0 +1,6 @@
+# python files
+.venv
+__pycache__
+
+# model files
+models/**/*.task
