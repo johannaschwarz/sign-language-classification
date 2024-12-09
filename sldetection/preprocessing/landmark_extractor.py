@@ -10,6 +10,7 @@ from mediapipe.tasks.python.vision import (
     PoseLandmarkerResult,
     RunningMode,
 )
+
 from sldetection.preprocessing.mediapipe_helpers import draw_pose_landmarks_on_image
 
 
@@ -146,5 +147,6 @@ class PoseExtractor(LandmarkExtractor):
                     )
                 )
                 for landmark_result in landmark_results
+                if landmark_result.pose_world_landmarks
             ]
         )
