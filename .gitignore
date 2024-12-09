@@ -4,3 +4,7 @@ __pycache__
 
 # model files
 models/**/*.task
+
+# data files
+data/
+*.mp4
