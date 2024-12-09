@@ -10,7 +10,7 @@ Requirements:
 
 Recommended Tools:
 
-- [poetpoetry](https://python-poetry.org/)
+- [poetry](https://python-poetry.org/)
 - [go-task](https://taskfile.dev/installation/)
 
 ```bash
