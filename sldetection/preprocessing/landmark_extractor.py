@@ -4,11 +4,11 @@ import cv2
 import mediapipe as mp
 import numpy as np
 from mediapipe.tasks.python import BaseOptions
-from mediapipe.tasks.python.vision import (
+from mediapipe.tasks.python.vision import RunningMode
+from mediapipe.tasks.python.vision.pose_landmarker import (
     PoseLandmarker,
     PoseLandmarkerOptions,
     PoseLandmarkerResult,
-    RunningMode,
 )
 
 from sldetection.preprocessing.mediapipe_helpers import draw_pose_landmarks_on_image
