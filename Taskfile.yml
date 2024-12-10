@@ -12,7 +12,7 @@ tasks:
   preprocess:
     desc: "Starts the preprocessing pipeline"
     cmds:
-      - poetry run python -m sldetection.preprocessing.pipeline {.CLI_ARGS}}
+      - poetry run python -m sldetection.preprocessing.pipeline {{.CLI_ARGS}}
 
   draw:
     desc: "Extracts landmarks from a video and draws them."
