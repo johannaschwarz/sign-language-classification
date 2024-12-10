@@ -1,7 +1,11 @@
+import logging
+import os
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
+from dotenv import load_dotenv
 
 from sldetection.preprocessing.landmark_extractor import (
     LandmarkExtractor,
@@ -67,14 +71,58 @@ def extract_landmarks_from_videos(
             future.result()
 
 
-if __name__ == "__main__":
-    extractor = PoseExtractor(str(POSE_EXTRACTOR_MODEL))
+def main():
+    """
+    Main function to extract landmarks from videos using the extractors specified via cli arguments.
 
-    extract_landmarks_from_videos(
-        extractor=extractor,
-        videos_path=Path(
-            "/Users/niklasrousset/University/Master/wise24/iml/WLASL/start_kit/videos"
-        ),
-        output_path=Path("./data/preprocessed/wlasl/pose"),
-        ignore_existing=True,
-    )
+    :author: Niklas Rousset
+    """
+    load_dotenv()
+
+    available_extractors = {"pose": PoseExtractor(str(POSE_EXTRACTOR_MODEL))}
+
+    if len(sys.argv) < 2:
+        logging.error(
+            f"Please specify the type of landmarks to extract (Available: all, {' '.join(available_extractors.keys())})"
+        )
+        return
+
+    extractors = {}
+    for passed_extractor in sys.argv[1:]:
+        if passed_extractor == "all":
+            extractors = available_extractors
+            break
+
+        if passed_extractor not in available_extractors:
+            logging.error(
+                f"Unknown landmark extractor: {passed_extractor} (Available: all, {' '.join(available_extractors.keys())})"
+            )
+            return
+
+        extractors[passed_extractor] = available_extractors[passed_extractor]
+
+    DATA_PATH = os.getenv("VIDEO_DATA_DIR")
+    OUTPUT_PATH = os.getenv("EXTRACTION_OUTPUT_DIR")
+
+    if DATA_PATH is None:
+        raise ValueError("Please set the environment variable VIDEO_DATA_DIR")
+
+    if OUTPUT_PATH is None:
+        raise ValueError("Please set the environment variable EXTRACTION_OUTPUT_DIR")
+
+    logging.info(f"Selcted extractors: {', '.join(extractors.keys())}")
+    logging.info(f"Extracting landmarks from videos in {DATA_PATH}")
+    logging.info(f"Output will be saved to {OUTPUT_PATH}")
+
+    for extractor_name, extractor in extractors.items():
+        logging.info(f"Extracting {extractor} landmarks from videos in {DATA_PATH}")
+        extract_landmarks_from_videos(
+            extractor=extractor,
+            videos_path=Path(DATA_PATH),
+            output_path=Path(OUTPUT_PATH, extractor_name),
+            ignore_existing=True,
+        )
+
+
+if __name__ == "__main__":
+    main()
