@@ -20,6 +20,16 @@ poetry install
 task setup
 ```
 
+### Setup for preprocessing and training
+
+Create an .env file that contains information about where raw video data is stored and where the preprocessing steps should store extracted data.
+
+```bash
+VIDEO_DATA_DIR=#e.g. path to wlasl videos
+EXTRACTION_OUTPUT_DIR=./data/preprocessed/wlasl
+```
+
+
 ## Execute
 
 ```bash
