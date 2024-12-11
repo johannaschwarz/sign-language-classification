@@ -20,6 +20,7 @@ def main():
 
     :author: Johanna Schwarz
     """
+    logging.basicConfig(level=logging.INFO)
     load_dotenv()
     DATA_PATH = os.getenv("VIDEO_DATA_DIR")
     OUTPUT_PATH = os.getenv("EXTRACTION_OUTPUT_DIR")

@@ -78,6 +78,7 @@ def main():
 
     :author: Niklas Rousset
     """
+    logging.basicConfig(level=logging.INFO)
     load_dotenv()
 
     available_extractors = {

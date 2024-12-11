@@ -1,3 +1,4 @@
+import logging
 from abc import ABC, abstractmethod
 
 import cv2
@@ -76,7 +77,6 @@ class LandmarkExtractor(ABC):
             landmark_results.append(landmarker_result)
 
             frame_timestamp_ms += 1000 / fps
-
         return landmark_results
 
     def extract_landmarks_from_video(
@@ -151,8 +151,15 @@ class PoseExtractor(LandmarkExtractor):
         :param landmarks: list of mediapipe landmark results
         :returns: np.ndarray of features
         """
-        return np.array(
-            [
+        temporal_features = []
+        for landmark_result in landmark_results:
+            features = np.zeros((len(landmark_result.pose_world_landmarks), 3))
+
+            if not landmark_result.pose_world_landmarks:
+                temporal_features.append(features)
+                continue
+
+            features = np.array(
                 list(
                     map(
                         lambda world_landmark: (
@@ -164,10 +171,8 @@ class PoseExtractor(LandmarkExtractor):
                         landmark_result.pose_world_landmarks[0],
                     )
                 )
-                for landmark_result in landmark_results
-                if landmark_result.pose_world_landmarks
-            ]
-        )
+            )
+        return np.array(temporal_features)
 
     def _draw_landmarks_on_image(self, frame: np.ndarray, result: PoseLandmarkerResult):
         """
@@ -186,6 +191,9 @@ class HandLandmarkExtractor(LandmarkExtractor):
 
     :author: Johanna Schwarz
     """
+
+    LEFT_HANDEDNESS = 0
+    RIGHT_HANDEDNESS = 1
 
     def __init__(self, model_path: str):
         """
@@ -207,13 +215,43 @@ class HandLandmarkExtractor(LandmarkExtractor):
         self, landmark_results: list[HandLandmarkerResult]
     ) -> np.ndarray:
         """
-        Converts mediapipe hand landmarks to features
+        Converts mediapipe hand landmarks to features.
+        The World Landmarks and the handedness are used for the output.
 
         :param landmarks: list of mediapipe landmark results
         :returns: np.ndarray of features
         """
 
-        # TODO: Implement this method
+        temporal_features = []
+        for landmark_result in landmark_results:
+            features = np.zeros((2, len(landmark_result.hand_world_landmarks[0]), 3))
+
+            if (
+                not landmark_result.hand_world_landmarks
+                or not landmark_result.handedness
+            ):
+                temporal_features.append(features)
+                continue
+
+            for landmarks, handedness in zip(
+                landmark_result.hand_world_landmarks, landmark_result.handedness
+            ):
+                features[handedness[0].index] = np.array(
+                    list(
+                        map(
+                            lambda world_landmark: (
+                                world_landmark.x,
+                                world_landmark.y,
+                                world_landmark.z,
+                            ),
+                            landmarks,
+                        )
+                    )
+                )
+
+            temporal_features.append(features)
+
+        return np.array(temporal_features)
 
     def _draw_landmarks_on_image(self, frame: np.ndarray, result: HandLandmarkerResult):
         """
