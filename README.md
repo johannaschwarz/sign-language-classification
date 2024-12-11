@@ -22,10 +22,17 @@ task setup
 
 ## Execute
 
+### Preprocessing
+
 ```bash
-poetry run python sldetection.preprocessing.pipeline
+task preprocess -- pose hand
 ```
 
+#### Validate by drawing landmarks on video
+
+```bash
+task draw -- -e pose hand -f 66246.mp4
+```
 
 ## Documentation
 
