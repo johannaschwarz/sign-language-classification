@@ -1,3 +1,4 @@
+import logging
 from abc import ABC, abstractmethod
 
 import cv2
@@ -5,13 +6,20 @@ import mediapipe as mp
 import numpy as np
 from mediapipe.tasks.python import BaseOptions
 from mediapipe.tasks.python.vision import RunningMode
+from mediapipe.tasks.python.vision.hand_landmarker import (
+    HandLandmarker,
+    HandLandmarkerOptions,
+    HandLandmarkerResult,
+)
 from mediapipe.tasks.python.vision.pose_landmarker import (
     PoseLandmarker,
     PoseLandmarkerOptions,
     PoseLandmarkerResult,
 )
-
-from sldetection.preprocessing.mediapipe_helpers import draw_pose_landmarks_on_image
+from sldetection.preprocessing.mediapipe_helpers import (
+    draw_hand_landmarks_on_image,
+    draw_pose_landmarks_on_image,
+)
 
 
 class LandmarkExtractor(ABC):
@@ -26,6 +34,17 @@ class LandmarkExtractor(ABC):
         """
         :returns: The mediapipe landmark detector
         """
+
+    @abstractmethod
+    def _draw_landmarks_on_image(self, frame: np.ndarray, result):
+        """
+        Draws landmarks on an image
+
+        :param frame: cv2 frame
+        :param result: mediapipe landmark result
+        :returns: cv2 frame with landmarks
+        """
+        draw_pose_landmarks_on_image(frame, result)
 
     @abstractmethod
     def mediapipe_to_features(self, landmark_results: list) -> np.ndarray:
@@ -58,7 +77,6 @@ class LandmarkExtractor(ABC):
             landmark_results.append(landmarker_result)
 
             frame_timestamp_ms += 1000 / fps
-
         return landmark_results
 
     def extract_landmarks_from_video(
@@ -92,8 +110,8 @@ class LandmarkExtractor(ABC):
         out = cv2.VideoWriter(output_path, fourcc, fps, (width, height))
 
         for frame, result in zip(input_frames, landmark_results):
-            if result and result.pose_landmarks:
-                frame = draw_pose_landmarks_on_image(frame, result)
+            if result:
+                frame = self._draw_landmarks_on_image(frame, result)
 
             out.write(cv2.cvtColor(frame, cv2.COLOR_RGB2BGR))
 
@@ -133,8 +151,15 @@ class PoseExtractor(LandmarkExtractor):
         :param landmarks: list of mediapipe landmark results
         :returns: np.ndarray of features
         """
-        return np.array(
-            [
+        temporal_features = []
+        for landmark_result in landmark_results:
+            features = np.zeros((len(landmark_result.pose_world_landmarks), 3))
+
+            if not landmark_result.pose_world_landmarks:
+                temporal_features.append(features)
+                continue
+
+            features = np.array(
                 list(
                     map(
                         lambda world_landmark: (
@@ -146,7 +171,94 @@ class PoseExtractor(LandmarkExtractor):
                         landmark_result.pose_world_landmarks[0],
                     )
                 )
-                for landmark_result in landmark_results
-                if landmark_result.pose_world_landmarks
-            ]
+            )
+        return np.array(temporal_features)
+
+    def _draw_landmarks_on_image(self, frame: np.ndarray, result: PoseLandmarkerResult):
+        """
+        Draws pose landmarks on an image
+
+        :param frame: cv2 frame
+        :param result: mediapipe landmark result
+        :returns: cv2 frame with landmarks
+        """
+        return draw_pose_landmarks_on_image(frame, result)
+
+
+class HandLandmarkExtractor(LandmarkExtractor):
+    """
+    Extracts hand landmarks from a video
+
+    :author: Johanna Schwarz
+    """
+
+    LEFT_HANDEDNESS = 0
+    RIGHT_HANDEDNESS = 1
+
+    def __init__(self, model_path: str):
+        """
+        :param model_path: path to the mediapipe hand landmark model
+        """
+        self.model_path = model_path
+
+    def _create_landmarker(self):
+        """
+        :returns: The mediapipe hand landmark detector
+        """
+        options = HandLandmarkerOptions(
+            base_options=BaseOptions(model_asset_path=self.model_path),
+            running_mode=RunningMode.VIDEO,
         )
+        return HandLandmarker.create_from_options(options)
+
+    def mediapipe_to_features(
+        self, landmark_results: list[HandLandmarkerResult]
+    ) -> np.ndarray:
+        """
+        Converts mediapipe hand landmarks to features.
+        The World Landmarks and the handedness are used for the output.
+
+        :param landmarks: list of mediapipe landmark results
+        :returns: np.ndarray of features
+        """
+
+        temporal_features = []
+        for landmark_result in landmark_results:
+            features = np.zeros((2, len(landmark_result.hand_world_landmarks[0]), 3))
+
+            if (
+                not landmark_result.hand_world_landmarks
+                or not landmark_result.handedness
+            ):
+                temporal_features.append(features)
+                continue
+
+            for landmarks, handedness in zip(
+                landmark_result.hand_world_landmarks, landmark_result.handedness
+            ):
+                features[handedness[0].index] = np.array(
+                    list(
+                        map(
+                            lambda world_landmark: (
+                                world_landmark.x,
+                                world_landmark.y,
+                                world_landmark.z,
+                            ),
+                            landmarks,
+                        )
+                    )
+                )
+
+            temporal_features.append(features)
+
+        return np.array(temporal_features)
+
+    def _draw_landmarks_on_image(self, frame: np.ndarray, result: HandLandmarkerResult):
+        """
+        Draws hand landmarks on an image
+
+        :param frame: cv2 frame
+        :param result: mediapipe landmark result
+        :returns: cv2 frame with landmarks
+        """
+        return draw_hand_landmarks_on_image(frame, result)

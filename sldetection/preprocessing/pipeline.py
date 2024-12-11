@@ -6,14 +6,15 @@ from pathlib import Path
 
 import numpy as np
 from dotenv import load_dotenv
-
 from sldetection.preprocessing.landmark_extractor import (
+    HandLandmarkExtractor,
     LandmarkExtractor,
     PoseExtractor,
 )
 from sldetection.preprocessing.utils import extract_frames_from_video
 
 POSE_EXTRACTOR_MODEL = Path("./models/mediapipe/pose_landmarker_heavy.task")
+HAND_LANDMARK_EXTRACTOR_MODEL = Path("./models/mediapipe/hand_landmarker.task")
 
 
 def extract_landmarks_from_video(
@@ -77,9 +78,13 @@ def main():
 
     :author: Niklas Rousset
     """
+    logging.basicConfig(level=logging.INFO)
     load_dotenv()
 
-    available_extractors = {"pose": PoseExtractor(str(POSE_EXTRACTOR_MODEL))}
+    available_extractors = {
+        "pose": PoseExtractor(str(POSE_EXTRACTOR_MODEL)),
+        "hand": HandLandmarkExtractor(str(HAND_LANDMARK_EXTRACTOR_MODEL)),
+    }
 
     if len(sys.argv) < 2:
         logging.error(
