@@ -1,7 +1,13 @@
 import logging
+import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 from sldetection.preprocessing.dataset import SignLanguageDataset, parse_wlasl_map
+
+load_dotenv()
+LABEL_DATA_PATH = Path(os.getenv("LABEL_DATA"))
 
 
 def main():
@@ -9,11 +15,7 @@ def main():
     Main function to start a training run.
     """
 
-    wlasl_ground_truth = parse_wlasl_map(
-        Path(
-            "/Users/niklasrousset/University/Master/wise24/iml/WLASL/start_kit/WLASL_v0.3.json"
-        )
-    )
+    wlasl_ground_truth = parse_wlasl_map(LABEL_DATA_PATH)
 
     dataset = SignLanguageDataset(
         [
