@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 from dotenv import load_dotenv
+
 from sldetection.preprocessing.landmark_extractor import (
     HandLandmarkExtractor,
     LandmarkExtractor,
@@ -13,8 +14,18 @@ from sldetection.preprocessing.landmark_extractor import (
 )
 from sldetection.preprocessing.utils import extract_frames_from_video
 
+load_dotenv()
+
 POSE_EXTRACTOR_MODEL = Path("./models/mediapipe/pose_landmarker_heavy.task")
 HAND_LANDMARK_EXTRACTOR_MODEL = Path("./models/mediapipe/hand_landmarker.task")
+
+if "VIDEO_DATA_DIR" not in os.environ:
+    raise ValueError("Please set the environment variable VIDEO_DATA_DIR")
+DATA_PATH = Path(os.getenv("VIDEO_DATA_DIR"))
+
+if "EXTRACTION_OUTPUT_DIR" not in os.environ:
+    raise ValueError("Please set the environment variable EXTRACTION_OUTPUT_DIR")
+OUTPUT_PATH = Path(os.getenv("EXTRACTION_OUTPUT_DIR"))
 
 
 def extract_landmarks_from_video(
@@ -78,9 +89,6 @@ def main():
 
     :author: Niklas Rousset
     """
-    logging.basicConfig(level=logging.INFO)
-    load_dotenv()
-
     available_extractors = {
         "pose": PoseExtractor(str(POSE_EXTRACTOR_MODEL)),
         "hand": HandLandmarkExtractor(str(HAND_LANDMARK_EXTRACTOR_MODEL)),
@@ -88,7 +96,7 @@ def main():
 
     if len(sys.argv) < 2:
         logging.error(
-            f"Please specify the type of landmarks to extract (Available: all, {' '.join(available_extractors.keys())})"
+            f"Please specify the type of landmarks to extract (Available: all, {', '.join(available_extractors.keys())})"
         )
         return
 
@@ -100,34 +108,28 @@ def main():
 
         if passed_extractor not in available_extractors:
             logging.error(
-                f"Unknown landmark extractor: {passed_extractor} (Available: all, {' '.join(available_extractors.keys())})"
+                f"Unknown landmark extractor: {passed_extractor} (Available: all, {', '.join(available_extractors.keys())})"
             )
             return
 
         extractors[passed_extractor] = available_extractors[passed_extractor]
-
-    DATA_PATH = os.getenv("VIDEO_DATA_DIR")
-    OUTPUT_PATH = os.getenv("EXTRACTION_OUTPUT_DIR")
-
-    if DATA_PATH is None:
-        raise ValueError("Please set the environment variable VIDEO_DATA_DIR")
-
-    if OUTPUT_PATH is None:
-        raise ValueError("Please set the environment variable EXTRACTION_OUTPUT_DIR")
 
     logging.info(f"Selcted extractors: {', '.join(extractors.keys())}")
     logging.info(f"Extracting landmarks from videos in {DATA_PATH}")
     logging.info(f"Output will be saved to {OUTPUT_PATH}")
 
     for extractor_name, extractor in extractors.items():
-        logging.info(f"Extracting {extractor} landmarks from videos in {DATA_PATH}")
+        logging.info(
+            f"Extracting {extractor_name} landmarks from videos in {DATA_PATH}"
+        )
         extract_landmarks_from_videos(
             extractor=extractor,
-            videos_path=Path(DATA_PATH),
-            output_path=Path(OUTPUT_PATH, extractor_name),
+            videos_path=DATA_PATH,
+            output_path=OUTPUT_PATH / extractor_name,
             ignore_existing=True,
         )
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
     main()

@@ -16,6 +16,7 @@ from mediapipe.tasks.python.vision.pose_landmarker import (
     PoseLandmarkerOptions,
     PoseLandmarkerResult,
 )
+
 from sldetection.preprocessing.mediapipe_helpers import (
     draw_hand_landmarks_on_image,
     draw_pose_landmarks_on_image,
@@ -157,7 +158,7 @@ class PoseExtractor(LandmarkExtractor):
         """
         temporal_features = []
         for landmark_result in landmark_results:
-            features = np.zeros(self._NUMBER_OF_LANDMARKS, 3)
+            features = np.zeros((self._NUMBER_OF_LANDMARKS, 3))
 
             if not landmark_result.pose_world_landmarks:
                 temporal_features.append(features)

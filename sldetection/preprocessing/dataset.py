@@ -1,0 +1,138 @@
+import json
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch.utils.data import Dataset
+
+
+@dataclass
+class VideoData:
+    """
+    Dataclass to store the features extracted from a video
+
+    frame_start and frame_end are the start and end frames of the gloss in the video.
+    These values are 0-indexed and frame_end is exclusive.
+    If frame_end is -1, the gloss is present until the end of the video.
+
+    :author: Niklas Rousset
+    """
+
+    video_id: str
+    gloss: str
+    frame_start: int
+    frame_end: int
+
+
+class SignLanguageDataset(Dataset):
+    """
+    Dataset class for the sign language detection task.
+    The dataset is based on the landmark features extracted from sign-language videos.
+    It takes a list of paths to directories containing different types of landmarks extracted from the videos.
+    Each feature vector will be a concatenation of the different landmarks.
+    """
+
+    def __init__(
+        self,
+        feature_paths: list[Path],
+        ground_truth: list[VideoData],
+        transform=None,
+        target_transform=None,
+    ) -> None:
+        """
+        :param feature_paths: List of paths to directories containing the features extracted from the videos
+        :param ground_truth: List of VideoData objects containing the ground truth information and the video IDs
+        :param transform: Optional transform to be applied to the features
+        :param target_transform: Optional transform to be applied to the target
+
+        :author: Niklas Rousset
+        """
+
+        self.transform = transform
+        self.target_transform = target_transform
+
+        self._feature_paths = feature_paths
+        self._videos: list[VideoData] = []
+
+        for video in ground_truth:
+            if all(
+                Path(f"{feature_path}/{video.video_id}.npy").exists()
+                for feature_path in feature_paths
+            ):
+                self._videos.append(video)
+
+    def __len__(self) -> int:
+        """
+        Get the number of videos in the dataset
+
+        :return: Number of videos in the dataset
+        """
+        return len(self._videos)
+
+    def __getitem__(self, idx):
+        """
+        Get the features and the target for a given index.
+        If the dataset was initialized with transforms, the features and target will be transformed accordingly.
+
+        :param idx: Index of the video
+        :return: Tuple of features and target
+
+        :author: Niklas Rousset
+        """
+        video_data = self._videos[idx]
+
+        features_per_type = []
+        for feature_path in self._feature_paths:
+            features_per_type.append(
+                torch.from_numpy(np.load(f"{feature_path}/{video_data.video_id}.npy"))
+            )
+
+        frames = len(features_per_type[0])
+        if not all(f.shape[0] == frames for f in features_per_type):
+            raise ValueError(
+                "All feature vectors must have the same length / number of frames"
+            )
+        features = torch.cat(features_per_type, axis=1)
+
+        features = features.permute(1, 0, 2)
+
+        start_frame = 0 if video_data.frame_start <= 0 else video_data.frame_start
+        end_frame = (
+            len(features[0]) if video_data.frame_end == -1 else video_data.frame_end
+        )
+
+        features = features[:, start_frame:end_frame]
+
+        target = video_data.gloss
+        if self.transform:
+            features = self.transform(features)
+        if self.target_transform:
+            target = self.target_transform(target)
+        return features, target
+
+
+def parse_wlasl_map(path: Path) -> list[VideoData]:
+    """
+    Parse the ground truth map file of the WLASL dataset
+
+    :param path: Path to the ground truth map file
+    :return: List of VideoData objects
+
+    :author: Niklas Rousset
+    """
+
+    wlasl = json.loads(path.read_text())
+
+    video_data = []
+    for gloss in wlasl:
+        for video in gloss["instances"]:
+            video_data.append(
+                VideoData(
+                    video_id=video["video_id"],
+                    gloss=gloss["gloss"],
+                    frame_start=video["frame_start"] - 1,  # wlasl is 1-indexed
+                    frame_end=video["frame_end"],
+                )
+            )
+    return video_data
