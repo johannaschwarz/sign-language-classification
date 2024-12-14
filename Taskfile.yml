@@ -22,4 +22,4 @@ tasks:
   train:
     desc: "Trains the model"
     cmds:
-      - poetry run python -m sldetection.model.train {{.CLI_ARGS}}
+      - poetry run python -m sldetection.model.training {{.CLI_ARGS}}

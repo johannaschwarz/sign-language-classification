@@ -1,12 +1,21 @@
 import logging
 import os
+from datetime import datetime
 from pathlib import Path
 
+import matplotlib.pyplot as plt
+import numpy as np
+import torch
 from dotenv import load_dotenv
-
+from sklearn.metrics import ConfusionMatrixDisplay, classification_report
+from sldetection.model.baseline import BaselineTransformer
 from sldetection.preprocessing.dataset import SignLanguageDataset, parse_wlasl_map
+from torch import nn
+from torch.utils.data import random_split
 
 load_dotenv()
+
+MODEL_CHECKPOINTS = Path("models", "checkpoints")
 
 if "LABEL_DATA" not in os.environ:
     raise ValueError(
@@ -15,9 +24,118 @@ if "LABEL_DATA" not in os.environ:
 LABEL_DATA_PATH = Path(os.getenv("LABEL_DATA"))
 
 
+def _select_device() -> torch.device:
+    """
+    Selects the best possible device for torch operations.
+
+    :return: The preferred device depending on the hardware.
+
+    :author: Niklas Rousset
+    """
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    if torch.mps.is_available():
+        return torch.device("mps")
+    return torch.device("cpu")
+
+
+def save_model_checkpoint(model: nn.Module) -> None:
+    """
+    Saves a model state into the checkpoints directory.
+
+    :author: Niklas Rousset
+    """
+    torch.save(model.state_dict(), MODEL_CHECKPOINTS / f"checkpoint_{datetime}")
+
+
+def train_loop(
+    model: nn.Module, dataset: SignLanguageDataset, epochs: int, batch_size: int
+) -> None:
+    """
+    Train the given model on the given dataset for the given number of epochs.
+
+    :param model: The model to train
+    :param dataset: The dataset to train on
+    :param epochs: The number of epochs to train for
+    :param batch_size: The batch size to use
+
+    :author: Johanna Schwarz
+    """
+    device = _select_device()
+    model.to(device)
+    model.train()
+
+    data_loader = torch.utils.data.DataLoader(
+        dataset, batch_size=batch_size, shuffle=True
+    )
+    optimizer = torch.optim.Adam(model.parameters())
+    loss_fn = nn.CrossEntropyLoss()
+
+    losses = []
+    accuracies = []
+    for epoch in range(epochs):
+        for features, target in data_loader:
+            features = features.to(device)
+            print(target)
+            target = target.to(device)
+
+            optimizer.zero_grad()
+            output = model(features)
+
+            loss = loss_fn(output, target)
+            losses.append(loss.item())
+
+            loss.backward()
+            optimizer.step()
+
+            # Calculate accuracy
+            _, predicted = torch.max(output, 1)
+            correct = (predicted == target).sum().item()
+            accuracy = correct / target.size(0)
+            accuracies.append(accuracy)
+
+        logging.info(
+            f"Epoch {epoch}, Avg Loss: {np.mean(losses)}, Avg Acc: {np.mean(accuracies)}"
+        )
+
+
+def eval_model(model: nn.Module, dataset: SignLanguageDataset) -> None:
+    """
+    Evaluate the given model on the given dataset.
+
+    :param model: The model to evaluate
+    :param dataset: The dataset to evaluate on
+
+    :author: Johanna Schwarz
+    """
+    device = _select_device()
+    model.to(device)
+    model.eval()
+
+    data_loader = torch.utils.data.DataLoader(
+        dataset, batch_size=len(dataset), shuffle=False
+    )
+
+    features, target = next(iter(data_loader))
+    features = features.to(device)
+    target = target.to(device).numpy()
+
+    output = model(features).detach().numpy()
+
+    predicted = torch.argmax(output, dim=1)
+    target_classes = np.argmax(target, axis=1)
+
+    logging.info(classification_report(target_classes, predicted))
+    ConfusionMatrixDisplay.from_predictions(target_classes, predicted)
+
+    plt.show()
+
+
 def main():
     """
     Main function to start a training run.
+
+    :authors: Johanna Schwarz, Niklas Rousset
     """
 
     wlasl_ground_truth = parse_wlasl_map(LABEL_DATA_PATH)
@@ -29,8 +147,22 @@ def main():
         ],
         wlasl_ground_truth,
     )
-    print(len(dataset))  # Output: 1
-    print(dataset[0])
+
+    if len(dataset) == 0:
+        raise ValueError("Your dataset is empty, there is nothing to learn from it.")
+
+    print(dataset[0][1])
+    train, test = random_split(dataset, [0.8, 0.2])
+
+    model = BaselineTransformer(dataset[0][0].shape[1], len(dataset.classes))
+
+    logging.info("Starting training...")
+    train_loop(model, train, 10, 1)
+
+    save_model_checkpoint(model)
+
+    logging.info("Starting evaluation...")
+    eval_model(model, test)
 
 
 if __name__ == "__main__":

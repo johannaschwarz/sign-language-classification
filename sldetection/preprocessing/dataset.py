@@ -70,6 +70,10 @@ class SignLanguageDataset(Dataset):
         """
         return len(self._videos)
 
+    @property
+    def classes(self) -> set[str]:
+        return {video.gloss for video in self._videos}
+
     def __getitem__(self, idx):
         """
         Get the features and the target for a given index.
@@ -94,6 +98,7 @@ class SignLanguageDataset(Dataset):
                 "All feature vectors must have the same length / number of frames"
             )
         features = torch.cat(features_per_type, axis=1)
+        features = features.to(torch.float32)
 
         features = features.permute(1, 0, 2)
 

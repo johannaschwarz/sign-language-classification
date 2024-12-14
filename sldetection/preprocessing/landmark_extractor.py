@@ -1,4 +1,3 @@
-import logging
 from abc import ABC, abstractmethod
 
 import cv2
@@ -16,7 +15,6 @@ from mediapipe.tasks.python.vision.pose_landmarker import (
     PoseLandmarkerOptions,
     PoseLandmarkerResult,
 )
-
 from sldetection.preprocessing.mediapipe_helpers import (
     draw_hand_landmarks_on_image,
     draw_pose_landmarks_on_image,
