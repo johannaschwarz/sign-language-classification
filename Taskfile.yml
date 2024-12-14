@@ -18,3 +18,8 @@ tasks:
     desc: "Extracts landmarks from a video and draws them."
     cmds:
       - poetry run python -m sldetection.preprocessing.draw_landmarks {{.CLI_ARGS}}
+  
+  train:
+    desc: "Trains the model"
+    cmds:
+      - poetry run python -m sldetection.model.train {{.CLI_ARGS}}
