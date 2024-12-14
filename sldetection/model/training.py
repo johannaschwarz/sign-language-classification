@@ -7,6 +7,11 @@ from dotenv import load_dotenv
 from sldetection.preprocessing.dataset import SignLanguageDataset, parse_wlasl_map
 
 load_dotenv()
+
+if "LABEL_DATA" not in os.environ:
+    raise ValueError(
+        "Please set the environment variable LABEL_DATA to specify the path to the ground truth map file"
+    )
 LABEL_DATA_PATH = Path(os.getenv("LABEL_DATA"))
 
 

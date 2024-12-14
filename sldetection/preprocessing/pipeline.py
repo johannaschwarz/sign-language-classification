@@ -19,7 +19,12 @@ load_dotenv()
 POSE_EXTRACTOR_MODEL = Path("./models/mediapipe/pose_landmarker_heavy.task")
 HAND_LANDMARK_EXTRACTOR_MODEL = Path("./models/mediapipe/hand_landmarker.task")
 
+if "VIDEO_DATA_DIR" not in os.environ:
+    raise ValueError("Please set the environment variable VIDEO_DATA_DIR")
 DATA_PATH = Path(os.getenv("VIDEO_DATA_DIR"))
+
+if "EXTRACTION_OUTPUT_DIR" not in os.environ:
+    raise ValueError("Please set the environment variable EXTRACTION_OUTPUT_DIR")
 OUTPUT_PATH = Path(os.getenv("EXTRACTION_OUTPUT_DIR"))
 
 
@@ -108,12 +113,6 @@ def main():
             return
 
         extractors[passed_extractor] = available_extractors[passed_extractor]
-
-    if DATA_PATH is None:
-        raise ValueError("Please set the environment variable VIDEO_DATA_DIR")
-
-    if OUTPUT_PATH is None:
-        raise ValueError("Please set the environment variable EXTRACTION_OUTPUT_DIR")
 
     logging.info(f"Selcted extractors: {', '.join(extractors.keys())}")
     logging.info(f"Extracting landmarks from videos in {DATA_PATH}")
