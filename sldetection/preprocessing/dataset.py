@@ -1,5 +1,6 @@
 import json
 from dataclasses import dataclass
+from functools import cached_property
 from pathlib import Path
 
 import numpy as np
@@ -70,17 +71,20 @@ class SignLanguageDataset(Dataset):
         """
         return len(self._videos)
 
-    @property
-    def classes(self) -> set[str]:
-        return {video.gloss for video in self._videos}
+    @cached_property
+    def classes(self) -> list[str]:
+        """
+        Get a list of all classes in the dataset
+        """
+        return [video.gloss for video in self._videos]
 
-    def __getitem__(self, idx):
+    def __getitem__(self, idx) -> tuple[torch.Tensor, int]:
         """
         Get the features and the target for a given index.
         If the dataset was initialized with transforms, the features and target will be transformed accordingly.
 
         :param idx: Index of the video
-        :return: Tuple of features and target
+        :return: Tuple of features and target identifier
 
         :author: Niklas Rousset
         """
@@ -114,7 +118,7 @@ class SignLanguageDataset(Dataset):
             features = self.transform(features)
         if self.target_transform:
             target = self.target_transform(target)
-        return features, target
+        return features, self.classes.index(target)
 
 
 def parse_wlasl_map(path: Path) -> list[VideoData]:
