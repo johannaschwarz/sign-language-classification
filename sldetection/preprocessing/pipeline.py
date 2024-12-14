@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 from dotenv import load_dotenv
+
 from sldetection.preprocessing.landmark_extractor import (
     HandLandmarkExtractor,
     LandmarkExtractor,
@@ -13,8 +14,13 @@ from sldetection.preprocessing.landmark_extractor import (
 )
 from sldetection.preprocessing.utils import extract_frames_from_video
 
+load_dotenv()
+
 POSE_EXTRACTOR_MODEL = Path("./models/mediapipe/pose_landmarker_heavy.task")
 HAND_LANDMARK_EXTRACTOR_MODEL = Path("./models/mediapipe/hand_landmarker.task")
+
+DATA_PATH = os.getenv("VIDEO_DATA_DIR")
+OUTPUT_PATH = os.getenv("EXTRACTION_OUTPUT_DIR")
 
 
 def extract_landmarks_from_video(
@@ -78,9 +84,6 @@ def main():
 
     :author: Niklas Rousset
     """
-    logging.basicConfig(level=logging.INFO)
-    load_dotenv()
-
     available_extractors = {
         "pose": PoseExtractor(str(POSE_EXTRACTOR_MODEL)),
         "hand": HandLandmarkExtractor(str(HAND_LANDMARK_EXTRACTOR_MODEL)),
@@ -106,9 +109,6 @@ def main():
 
         extractors[passed_extractor] = available_extractors[passed_extractor]
 
-    DATA_PATH = os.getenv("VIDEO_DATA_DIR")
-    OUTPUT_PATH = os.getenv("EXTRACTION_OUTPUT_DIR")
-
     if DATA_PATH is None:
         raise ValueError("Please set the environment variable VIDEO_DATA_DIR")
 
@@ -130,4 +130,5 @@ def main():
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
     main()
