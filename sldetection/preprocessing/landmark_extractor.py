@@ -29,6 +29,8 @@ class LandmarkExtractor(ABC):
     :authors: Johanna Schwarz, Niklas Rousset
     """
 
+    _PRESENCE_THRESHOLD = 0.5
+
     @abstractmethod
     def _create_landmarker(self):
         """
@@ -125,6 +127,8 @@ class PoseExtractor(LandmarkExtractor):
     :authors: Johanna Schwarz, Niklas Rousset
     """
 
+    _NUMBER_OF_LANDMARKS = 33
+
     def __init__(self, model_path: str):
         """
         :param model_path: path to the mediapipe pose landmark model
@@ -153,7 +157,7 @@ class PoseExtractor(LandmarkExtractor):
         """
         temporal_features = []
         for landmark_result in landmark_results:
-            features = np.zeros((len(landmark_result.pose_world_landmarks), 3))
+            features = np.zeros(self._NUMBER_OF_LANDMARKS, 3)
 
             if not landmark_result.pose_world_landmarks:
                 temporal_features.append(features)
@@ -163,15 +167,21 @@ class PoseExtractor(LandmarkExtractor):
                 list(
                     map(
                         lambda world_landmark: (
-                            world_landmark.x,
-                            world_landmark.y,
-                            world_landmark.z,
+                            (
+                                world_landmark.x,
+                                world_landmark.y,
+                                world_landmark.z,
+                            )
+                            if world_landmark.presence > self._PRESENCE_THRESHOLD
+                            else (0, 0, 0)
                         ),
                         # we only have one pose per frame
                         landmark_result.pose_world_landmarks[0],
                     )
                 )
             )
+            temporal_features.append(features)
+
         return np.array(temporal_features)
 
     def _draw_landmarks_on_image(self, frame: np.ndarray, result: PoseLandmarkerResult):
@@ -192,8 +202,7 @@ class HandLandmarkExtractor(LandmarkExtractor):
     :author: Johanna Schwarz
     """
 
-    LEFT_HANDEDNESS = 0
-    RIGHT_HANDEDNESS = 1
+    _NUMBER_OF_LANDMARKS = 21
 
     def __init__(self, model_path: str):
         """
@@ -224,7 +233,7 @@ class HandLandmarkExtractor(LandmarkExtractor):
 
         temporal_features = []
         for landmark_result in landmark_results:
-            features = np.zeros((2, len(landmark_result.hand_world_landmarks[0]), 3))
+            features = np.zeros((2, self._NUMBER_OF_LANDMARKS, 3))
 
             if (
                 not landmark_result.hand_world_landmarks
@@ -240,9 +249,13 @@ class HandLandmarkExtractor(LandmarkExtractor):
                     list(
                         map(
                             lambda world_landmark: (
-                                world_landmark.x,
-                                world_landmark.y,
-                                world_landmark.z,
+                                (
+                                    world_landmark.x,
+                                    world_landmark.y,
+                                    world_landmark.z,
+                                )
+                                if world_landmark.presence > self._PRESENCE_THRESHOLD
+                                else (0, 0, 0)
                             ),
                             landmarks,
                         )
@@ -251,7 +264,15 @@ class HandLandmarkExtractor(LandmarkExtractor):
 
             temporal_features.append(features)
 
-        return np.array(temporal_features)
+        temporal_features = np.array(temporal_features)
+
+        return temporal_features.reshape(
+            (
+                temporal_features.shape[0],
+                temporal_features.shape[1] * temporal_features.shape[2],
+                temporal_features.shape[3],
+            )
+        )
 
     def _draw_landmarks_on_image(self, frame: np.ndarray, result: HandLandmarkerResult):
         """
