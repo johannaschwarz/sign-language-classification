@@ -120,7 +120,9 @@ def main():
     logging.info(f"Output will be saved to {OUTPUT_PATH}")
 
     for extractor_name, extractor in extractors.items():
-        logging.info(f"Extracting {extractor} landmarks from videos in {DATA_PATH}")
+        logging.info(
+            f"Extracting {extractor_name} landmarks from videos in {DATA_PATH}"
+        )
         extract_landmarks_from_videos(
             extractor=extractor,
             videos_path=Path(DATA_PATH),
