@@ -12,6 +12,10 @@ class VideoData:
     """
     Dataclass to store the features extracted from a video
 
+    frame_start and frame_end are the start and end frames of the gloss in the video.
+    These values are 0-indexed and frame_end is exclusive.
+    If frame_end is -1, the gloss is present until the end of the video.
+
     :author: Niklas Rousset
     """
 
@@ -76,13 +80,31 @@ class SignLanguageDataset(Dataset):
 
         :author: Niklas Rousset
         """
-        features = torch.tensor(
-            [
-                np.load(f"{feature_path}/{self._videos[idx].video_id}.npy")
-                for feature_path in self._feature_paths
-            ]
+        video_data = self._videos[idx]
+
+        features_per_type = []
+        for feature_path in self._feature_paths:
+            features_per_type.append(
+                torch.from_numpy(np.load(f"{feature_path}/{video_data.video_id}.npy"))
+            )
+
+        frames = len(features_per_type[0])
+        if not all(f.shape[0] == frames for f in features_per_type):
+            raise ValueError(
+                "All feature vectors must have the same length / number of frames"
+            )
+        features = torch.cat(features_per_type, axis=1)
+
+        features = features.permute(1, 0, 2)
+
+        start_frame = 0 if video_data.frame_start <= 0 else video_data.frame_start
+        end_frame = (
+            len(features[0]) if video_data.frame_end == -1 else video_data.frame_end
         )
-        target = self._videos[idx].gloss
+
+        features = features[:, start_frame:end_frame]
+
+        target = video_data.gloss
         if self.transform:
             features = self.transform(features)
         if self.target_transform:
@@ -108,8 +130,8 @@ def parse_wlasl_map(path: Path) -> list[VideoData]:
             video_data.append(
                 VideoData(
                     video_id=video["video_id"],
-                    gloss=gloss,
-                    frame_start=video["frame_start"],
+                    gloss=gloss["gloss"],
+                    frame_start=video["frame_start"] - 1,  # wlasl is 1-indexed
                     frame_end=video["frame_end"],
                 )
             )
