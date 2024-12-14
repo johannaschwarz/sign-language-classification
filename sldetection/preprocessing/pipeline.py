@@ -19,8 +19,8 @@ load_dotenv()
 POSE_EXTRACTOR_MODEL = Path("./models/mediapipe/pose_landmarker_heavy.task")
 HAND_LANDMARK_EXTRACTOR_MODEL = Path("./models/mediapipe/hand_landmarker.task")
 
-DATA_PATH = os.getenv("VIDEO_DATA_DIR")
-OUTPUT_PATH = os.getenv("EXTRACTION_OUTPUT_DIR")
+DATA_PATH = Path(os.getenv("VIDEO_DATA_DIR"))
+OUTPUT_PATH = Path(os.getenv("EXTRACTION_OUTPUT_DIR"))
 
 
 def extract_landmarks_from_video(
@@ -91,7 +91,7 @@ def main():
 
     if len(sys.argv) < 2:
         logging.error(
-            f"Please specify the type of landmarks to extract (Available: all, {' '.join(available_extractors.keys())})"
+            f"Please specify the type of landmarks to extract (Available: all, {', '.join(available_extractors.keys())})"
         )
         return
 
@@ -103,7 +103,7 @@ def main():
 
         if passed_extractor not in available_extractors:
             logging.error(
-                f"Unknown landmark extractor: {passed_extractor} (Available: all, {' '.join(available_extractors.keys())})"
+                f"Unknown landmark extractor: {passed_extractor} (Available: all, {', '.join(available_extractors.keys())})"
             )
             return
 
@@ -125,8 +125,8 @@ def main():
         )
         extract_landmarks_from_videos(
             extractor=extractor,
-            videos_path=Path(DATA_PATH),
-            output_path=Path(OUTPUT_PATH, extractor_name),
+            videos_path=DATA_PATH,
+            output_path=OUTPUT_PATH / extractor_name,
             ignore_existing=True,
         )
 
