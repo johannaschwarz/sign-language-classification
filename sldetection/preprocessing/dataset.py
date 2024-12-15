@@ -104,7 +104,9 @@ class SignLanguageDataset(Dataset):
         features = torch.cat(features_per_type, axis=1)
         features = features.to(torch.float32)
 
-        features = features.permute(1, 0, 2)
+        features = features.reshape(
+            features.shape[0], features.shape[1] * features.shape[2]
+        )
 
         start_frame = 0 if video_data.frame_start <= 0 else video_data.frame_start
         end_frame = (

@@ -8,11 +8,10 @@ import numpy as np
 import torch
 from dotenv import load_dotenv
 from sklearn.metrics import ConfusionMatrixDisplay, classification_report
-from torch import nn
-from torch.utils.data import DataLoader, random_split
-
 from sldetection.model.baseline import BaselineTransformer
 from sldetection.preprocessing.dataset import SignLanguageDataset, parse_wlasl_map
+from torch import nn
+from torch.utils.data import DataLoader, random_split
 
 load_dotenv()
 
@@ -149,7 +148,6 @@ def main():
     if len(dataset) == 0:
         raise ValueError("Your dataset is empty, there is nothing to learn from it.")
 
-    print(dataset[0][1])
     train, test = random_split(dataset, [0.8, 0.2])
 
     model = BaselineTransformer(dataset[0][0].shape[1], len(dataset.classes))

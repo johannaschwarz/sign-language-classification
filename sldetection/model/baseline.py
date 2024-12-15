@@ -26,6 +26,6 @@ class BaselineTransformer(nn.Module):
         self.linear = nn.Linear(num_features, num_classes)
 
     def forward(self, x):
-        x = self.encoder(x)
+        x = self.encoder(x).mean(dim=1)
         x = self.linear(x)
         return x
