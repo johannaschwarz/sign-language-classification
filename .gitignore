@@ -4,6 +4,7 @@ __pycache__
 
 # model files
 models/**/*.task
+models/checkpoints
 
 # environment
 *.env

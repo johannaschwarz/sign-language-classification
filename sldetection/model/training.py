@@ -8,11 +8,10 @@ import numpy as np
 import torch
 from dotenv import load_dotenv
 from sklearn.metrics import ConfusionMatrixDisplay, classification_report
-from torch import nn
-from torch.utils.data import DataLoader, random_split
-
 from sldetection.model.baseline import BaselineTransformer
 from sldetection.preprocessing.dataset import SignLanguageDataset, parse_wlasl_map
+from torch import nn
+from torch.utils.data import DataLoader, random_split
 
 load_dotenv()
 
