@@ -8,10 +8,15 @@ import numpy as np
 import torch
 from dotenv import load_dotenv
 from sklearn.metrics import ConfusionMatrixDisplay, classification_report
-from sldetection.model.baseline import BaselineTransformer
-from sldetection.preprocessing.dataset import SignLanguageDataset, parse_wlasl_map
 from torch import nn
 from torch.utils.data import DataLoader, random_split
+
+from sldetection.model.baseline import BaselineTransformer
+from sldetection.preprocessing.dataset import (
+    SignLanguageDataset,
+    padded_collate,
+    parse_wlasl_map,
+)
 
 load_dotenv()
 
@@ -19,7 +24,8 @@ MODEL_CHECKPOINTS = Path("models", "checkpoints")
 
 if "LABEL_DATA" not in os.environ:
     raise ValueError(
-        "Please set the environment variable LABEL_DATA to specify the path to the ground truth map file"
+        "Please set the environment variable LABEL_DATA "
+        "to specify the path to the ground truth map file"
     )
 LABEL_DATA_PATH = Path(os.getenv("LABEL_DATA"))
 
@@ -104,24 +110,23 @@ def eval_model(model: nn.Module, dataset: SignLanguageDataset) -> None:
     :param model: The model to evaluate
     :param dataset: The dataset to evaluate on
 
-    :author: Johanna Schwarz
+    :author: Johanna Schwarz, Niklas Rousset
     """
     device = _select_device()
     model.to(device)
     model.eval()
 
     data_loader = torch.utils.data.DataLoader(
-        dataset, batch_size=len(dataset), shuffle=False
+        dataset, batch_size=len(dataset), shuffle=False, collate_fn=padded_collate
     )
 
     features, target = next(iter(data_loader))
     features = features.to(device)
-    target = target.to(device).numpy()
+    target_classes = target.to(device).cpu().numpy()
 
-    output = model(features).detach().numpy()
+    output = model(features).detach().cpu().numpy()
 
-    predicted = torch.argmax(output, dim=1)
-    target_classes = np.argmax(target, axis=1)
+    predicted = np.argmax(output, axis=1)
 
     logging.info(classification_report(target_classes, predicted))
     ConfusionMatrixDisplay.from_predictions(target_classes, predicted)
