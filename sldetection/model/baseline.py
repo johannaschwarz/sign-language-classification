@@ -24,7 +24,7 @@ class PositionalEncoding(nn.Module):
 
     def forward(self, x):
         """
-        Add positional encoding to torche input tensor.
+        Add positional encoding to the input tensor.
 
         :param x: Input tensor of shape (batch_size, seq_length, d_model)
         """
@@ -35,7 +35,7 @@ class BaselineTransformer(nn.Module):
     """
     Baseline model using a transformer encoder.
 
-    :autorchors: Johanna Schwarz, Niklas Rousset
+    :authors: Johanna Schwarz, Niklas Rousset
     """
 
     def __init__(
@@ -45,11 +45,11 @@ class BaselineTransformer(nn.Module):
         d_model: int = 512,
     ):
         """
-        Initialize torche model witorch torche number of features and classes.
+        Initializes the model with the number of features and classes.
 
-        :param num_features: Number of features in torche input
-        :param d_model: Dimension of torch model
-        :param num_classes: Number of classes in torche output
+        :param num_features: Number of features in the input
+        :param d_model: Dimension of the model
+        :param num_classes: Number of classes in the output
         """
         super().__init__()
 
