@@ -61,6 +61,7 @@ class SignLanguageDataset(Dataset):
         for video in ground_truth:
             if all(
                 Path(f"{feature_path}/{video.video_id}.npy").exists()
+                and np.load(Path(f"{feature_path}/{video.video_id}.npy")).size > 0
                 for feature_path in feature_paths
             ):
                 self._videos.append(video)
@@ -103,6 +104,7 @@ class SignLanguageDataset(Dataset):
             raise ValueError(
                 "All feature vectors must have the same length / number of frames"
             )
+
         features = torch.cat(features_per_type, axis=1)
         features = features.to(torch.float32)
 
@@ -115,13 +117,15 @@ class SignLanguageDataset(Dataset):
             len(features[0]) if video_data.frame_end == -1 else video_data.frame_end
         )
 
-        features = features[:, start_frame:end_frame]
+        if 0 <= start_frame < end_frame <= frames:
+            features = features[:, start_frame:end_frame]
 
         target = video_data.gloss
         if self.transform:
             features = self.transform(features)
         if self.target_transform:
             target = self.target_transform(target)
+
         return features, self.classes.index(target)
 
 
