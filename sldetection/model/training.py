@@ -52,7 +52,11 @@ def save_model_checkpoint(model: nn.Module) -> None:
     :author: Niklas Rousset
     """
     MODEL_CHECKPOINTS.mkdir(parents=True, exist_ok=True)
-    torch.save(model.state_dict(), MODEL_CHECKPOINTS / f"checkpoint_{datetime}.pth")
+    torch.save(
+        model.state_dict(),
+        MODEL_CHECKPOINTS
+        / f"checkpoint_{datetime.now().strftime('%d_%m_%Y_%H_%M_%S')}.pth",
+    )
 
 
 def train_loop(
@@ -73,7 +77,7 @@ def train_loop(
     model.train()
 
     data_loader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
-    optimizer = torch.optim.Adam(model.parameters())
+    optimizer = torch.optim.Adam(model.parameters(), lr=0.01)
     loss_fn = nn.CrossEntropyLoss()
 
     losses = []
@@ -159,6 +163,7 @@ def main():
     model = BaselineTransformer(dataset[0][0].shape[1], len(dataset.classes))
 
     logging.info("Starting training...")
+
     train_loop(model, train, 10, 1)
 
     save_model_checkpoint(model)
