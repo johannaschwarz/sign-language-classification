@@ -11,16 +11,25 @@ Recommended Tools:
 - [poetry](https://python-poetry.org/)
 - [go-task](https://taskfile.dev/installation/)
 
+### Installing requirements
+
+#### Install python dependencies with poetry in the sldetection and server subdirectories
+
 ```bash
-# install python project and dependencies (has to be executed in the sldetection and server subdirectories)
+# run in sldetection and server subdirectories
 poetry install
-# download other requirements (mediapipe models)
+```
+
+#### Download other requirements (mediapipe models)
+
+```bash
+# run in root directory 
 task setup
 ```
 
 ### Setup for preprocessing and training
 
-Create an .env file in the **sldetection subdirectory** that contains information about where raw video data is stored and where the preprocessing steps should store extracted data.
+Create a .env file in the **sldetection subdirectory** that contains information about where raw video data is stored and where the preprocessing steps should store extracted data.
 
 ```bash
 VIDEO_DATA_DIR=#e.g. path to wlasl videos
