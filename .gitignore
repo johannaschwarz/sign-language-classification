@@ -3,8 +3,7 @@
 __pycache__
 
 # model files
-models/**/*.task
-models/checkpoints
+models/
 
 # environment
 *.env

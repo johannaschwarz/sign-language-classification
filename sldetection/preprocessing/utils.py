@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import cv2
@@ -10,6 +11,7 @@ def extract_frames_from_video(video_path: Path) -> tuple[list[np.ndarray], float
 
     :param video_path: path to the video
     :returns: list of frames and the fps of the video
+
     :author: Niklas Rousset
     """
     cap = cv2.VideoCapture(str(video_path))
@@ -23,3 +25,20 @@ def extract_frames_from_video(video_path: Path) -> tuple[list[np.ndarray], float
     fps = cap.get(cv2.CAP_PROP_FPS)
     cap.release()
     return frames, fps
+
+
+def get_videos_from_label_data(label_data_path: Path) -> list[str]:
+    """
+    Get the file names of videos that are part of the dataset described in the given label data file. (WLASL format)
+    :returns: list of file names of the videos
+
+    :author: Niklas Rousset
+    """
+
+    data = json.loads(label_data_path.read_text())
+    videos = []
+    for gloss in data:
+        for instance in gloss["instances"]:
+            videos.append(f"{instance['video_id']}.mp4")
+
+    return videos
