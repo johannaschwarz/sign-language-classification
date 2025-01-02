@@ -24,7 +24,7 @@ poetry install
 
 ```bash
 # run in root directory 
-task setup
+task model:setup
 ```
 
 ### Setup for preprocessing and training
@@ -39,22 +39,32 @@ EXTRACTION_OUTPUT_DIR=./data/preprocessed/wlasl
 
 ## Execute
 
-### Preprocessing
+These commands should be run in the root directory of the project.
+
+### Backend Server
 
 ```bash
-task preprocess -- pose hand
+task server:run
 ```
 
-#### Validate by drawing landmarks on video
+### Model
+
+#### Preprocessing
 
 ```bash
-task draw -- -e pose hand -f 66246.mp4
+task model:preprocess -- pose hand
 ```
 
-### Training
+##### Validate by drawing landmarks on video
 
 ```bash
-task train
+task model:draw -- -e pose hand -f 66246.mp4
+```
+
+#### Training
+
+```bash
+task model:train
 ```
 
 ## Documentation
