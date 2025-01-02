@@ -10,6 +10,7 @@ authors = [
 [tool.poetry.dependencies]
 python = "~=3.11.0"
 litestar = "^2.13.0"
+uvicorn = "^0.34.0"
 
 
 [build-system]
