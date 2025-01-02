@@ -112,13 +112,13 @@ class SignLanguageDataset(Dataset):
             features.shape[0], features.shape[1] * features.shape[2]
         )
 
-        start_frame = 0 if video_data.frame_start <= 0 else video_data.frame_start
+        start_frame = 0 if video_data.frame_start < 0 else video_data.frame_start
         end_frame = (
-            len(features[0]) if video_data.frame_end == -1 else video_data.frame_end
+            len(features) if video_data.frame_end == -1 else video_data.frame_end
         )
 
-        if 0 <= start_frame < end_frame <= frames:
-            features = features[:, start_frame:end_frame]
+        if 0 <= start_frame < end_frame < frames:
+            features = features[start_frame:end_frame]
 
         target = video_data.gloss
         if self.transform:
