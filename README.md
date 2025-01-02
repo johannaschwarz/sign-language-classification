@@ -1,7 +1,5 @@
 # ws24-team-01 - Accessible Sign Language
 
-TODO!
-
 ## Setup
 
 Requirements:
@@ -14,7 +12,7 @@ Recommended Tools:
 - [go-task](https://taskfile.dev/installation/)
 
 ```bash
-# install python project and dependencies
+# install python project and dependencies (has to be executed in the sldetection and server subdirectories)
 poetry install
 # download other requirements (mediapipe models)
 task setup
@@ -22,14 +20,13 @@ task setup
 
 ### Setup for preprocessing and training
 
-Create an .env file that contains information about where raw video data is stored and where the preprocessing steps should store extracted data.
+Create an .env file in the **sldetection subdirectory** that contains information about where raw video data is stored and where the preprocessing steps should store extracted data.
 
 ```bash
 VIDEO_DATA_DIR=#e.g. path to wlasl videos
 LABEL_DATA=#e.g. path to wlasl JSON file
 EXTRACTION_OUTPUT_DIR=./data/preprocessed/wlasl
 ```
-
 
 ## Execute
 
@@ -50,7 +47,6 @@ task draw -- -e pose hand -f 66246.mp4
 ```bash
 task train
 ```
-
 
 ## Documentation
 

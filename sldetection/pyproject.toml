@@ -1,12 +1,11 @@
 [tool.poetry]
 name = "sldetection"
 version = "0.1.0"
-description = "A sign language model"
+description = "A Sign Language Model"
 authors = [
     "Johanna Schwarz <johanna@schwarzweb.de>", 
     "Niklas Rousset <niklas.rousset@gmail.com>",
 ]
-readme = "README.md"
 
 [tool.poetry.dependencies]
 python = "~=3.11.0"

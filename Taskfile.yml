@@ -4,22 +4,25 @@ tasks:
   setup:
     desc: "Setup the project"
     cmds:
-      - mkdir -p models/mediapipe
-      - curl -o models/mediapipe/face_landmarker.task https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task
-      - curl -o models/mediapipe/pose_landmarker_heavy.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/latest/pose_landmarker_heavy.task
-      - curl -o models/mediapipe/hand_landmarker.task https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
+      - mkdir -p sldetection/models/mediapipe
+      - curl -o sldetection/models/mediapipe/face_landmarker.task https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task
+      - curl -o sldetection/models/mediapipe/pose_landmarker_heavy.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/latest/pose_landmarker_heavy.task
+      - curl -o sldetection/models/mediapipe/hand_landmarker.task https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
 
   preprocess:
+    dir: sldetection
     desc: "Starts the preprocessing pipeline"
     cmds:
       - poetry run python -m sldetection.preprocessing.pipeline {{.CLI_ARGS}}
 
   draw:
+    dir: sldetection
     desc: "Extracts landmarks from a video and draws them."
     cmds:
       - poetry run python -m sldetection.preprocessing.draw_landmarks {{.CLI_ARGS}}
   
   train:
+    dir: sldetection
     desc: "Trains the model"
     cmds:
       - poetry run python -m sldetection.model.training {{.CLI_ARGS}}
