@@ -4,4 +4,4 @@ tasks:
   run:
     desc: "Run the server"
     cmds:
-      - poetry run litestar run
+      - poetry run litestar run {{.CLI_ARGS}}

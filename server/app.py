@@ -12,9 +12,13 @@ from litestar.params import Body
 async def handle_file_upload(
     data: Annotated[UploadFile, Body(media_type=RequestEncodingType.MULTI_PART)],
 ) -> str:
+    """
+    Upload a file to infer sign language from.
+    author: Johanna Schwarz
+    """
     content = await data.read()
-    filename = data.filename
-    return f"{filename}, {content.decode()}"
+    print(data)
+    return f"received {data.filename}"
 
 
 app = Litestar(
