@@ -3,11 +3,11 @@
 __pycache__
 
 # model files
-models/
+sldetection/models
 
 # environment
 *.env
 
 # data files
-data/
+sldetection/data/
 *.mp4
