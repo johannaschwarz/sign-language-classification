@@ -79,7 +79,7 @@ class SignLanguageDataset(Dataset):
         """
         Get a list of all classes in the dataset
         """
-        return [video.gloss for video in self._videos]
+        return list(set(video.gloss for video in self._videos))
 
     def __getitem__(self, idx) -> tuple[torch.Tensor, int]:
         """
@@ -155,7 +155,6 @@ def parse_wlasl_map(path: Path) -> list[VideoData]:
     """
 
     wlasl = json.loads(path.read_text())
-
     video_data = []
     for gloss in wlasl:
         for video in gloss["instances"]:
@@ -164,7 +163,7 @@ def parse_wlasl_map(path: Path) -> list[VideoData]:
                     video_id=video["video_id"],
                     gloss=gloss["gloss"],
                     frame_start=video["frame_start"] - 1,  # wlasl is 1-indexed
-                    frame_end=video["frame_end"],
+                    frame_end=video["frame_end"] - 1,
                 )
             )
     return video_data
