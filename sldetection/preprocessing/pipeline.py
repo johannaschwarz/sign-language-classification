@@ -12,7 +12,10 @@ from sldetection.preprocessing.landmark_extractor import (
     LandmarkExtractor,
     PoseExtractor,
 )
-from sldetection.preprocessing.utils import extract_frames_from_video
+from sldetection.preprocessing.utils import (
+    extract_frames_from_video,
+    get_videos_from_label_data,
+)
 
 load_dotenv()
 
@@ -22,6 +25,11 @@ HAND_LANDMARK_EXTRACTOR_MODEL = Path("./models/mediapipe/hand_landmarker.task")
 if "VIDEO_DATA_DIR" not in os.environ:
     raise ValueError("Please set the environment variable VIDEO_DATA_DIR")
 DATA_PATH = Path(os.getenv("VIDEO_DATA_DIR"))
+
+if "LABEL_DATA" not in os.environ:
+    raise ValueError("Please set the environment variable LABEL_DATA")
+LABEL_DATA = Path(os.getenv("LABEL_DATA"))
+
 
 if "EXTRACTION_OUTPUT_DIR" not in os.environ:
     raise ValueError("Please set the environment variable EXTRACTION_OUTPUT_DIR")
@@ -51,6 +59,7 @@ def extract_landmarks_from_videos(
     videos_path: Path,
     output_path: Path,
     ignore_existing: bool = False,
+    video_filenames: list[str] | None = None,
 ) -> None:
     """
     Extract landmarks from all videos in the given directory and save them to the output directory in one file per video.
@@ -64,9 +73,15 @@ def extract_landmarks_from_videos(
     :author: Niklas Rousset
     """
     output_path.mkdir(parents=True, exist_ok=True)
+
+    if video_filenames is None:
+        video_filenames = list(videos_path.iterdir())
+    else:
+        video_filenames = [videos_path / filename for filename in video_filenames]
+
     with ThreadPoolExecutor(max_workers=10) as executor:
         futures = []
-        for video_path in list(videos_path.iterdir()):
+        for video_path in video_filenames:
             video_data_output_path = output_path / f"{video_path.stem}.npy"
             if ignore_existing and video_data_output_path.exists():
                 continue
@@ -114,9 +129,12 @@ def main():
 
         extractors[passed_extractor] = available_extractors[passed_extractor]
 
-    logging.info(f"Selcted extractors: {', '.join(extractors.keys())}")
+    logging.info(f"Selected extractors: {', '.join(extractors.keys())}")
     logging.info(f"Extracting landmarks from videos in {DATA_PATH}")
+    logging.info(f"Video files are filtered by available label data in {LABEL_DATA}")
     logging.info(f"Output will be saved to {OUTPUT_PATH}")
+
+    videos_to_extract = get_videos_from_label_data(LABEL_DATA)
 
     for extractor_name, extractor in extractors.items():
         logging.info(
@@ -127,6 +145,7 @@ def main():
             videos_path=DATA_PATH,
             output_path=OUTPUT_PATH / extractor_name,
             ignore_existing=True,
+            video_filenames=videos_to_extract,
         )
 
 
