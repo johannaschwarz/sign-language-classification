@@ -1,6 +1,7 @@
 from typing import Annotated
 
 from litestar import Litestar, MediaType, post
+from litestar.config.cors import CORSConfig
 from litestar.datastructures import UploadFile
 from litestar.enums import RequestEncodingType
 from litestar.openapi.config import OpenAPIConfig
@@ -28,4 +29,5 @@ app = Litestar(
         version="0.1.0",
         render_plugins=[ScalarRenderPlugin()],
     ),
+    cors_config=CORSConfig(),
 )

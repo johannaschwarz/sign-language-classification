@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Sign Language Detection</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <div class="container">
+    <h1>Sign Language Detection</h1>
+    <h2>Upload an MP4 File</h2>
+    <div class="upload-section">
+      <input type="file" id="fileInput" accept="video/mp4" />
+      <button id="uploadBtn">Upload</button>
+    </div>
+
+    <div id="videoPreviewContainer" class="hidden">
+      <video id="videoPreview" controls width="100%"></video>
+    </div>
+
+    <div id="response-container">
+      <div id="response-title">Server Response:</div>
+      <div id="response">
+        <div class="spinner hidden" id="spinner"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const responseDiv = document.getElementById('response');
+    const spinner = document.getElementById('spinner');
+    const videoPreview = document.getElementById('videoPreview');
+    const videoPreviewContainer = document.getElementById('videoPreviewContainer');
+
+    // Show local video preview once a file is selected
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files && fileInput.files.length > 0) {
+        videoPreviewContainer.classList.remove('hidden');
+        videoPreview.src = URL.createObjectURL(fileInput.files[0]);
+        videoPreview.load();
+      }
+    });
+
+    uploadBtn.addEventListener('click', async () => {
+      if (!fileInput.files || fileInput.files.length === 0) {
+        alert('Please select an MP4 file to upload.');
+        return;
+      }
+
+      for (let child of responseDiv.childNodes) {
+        if (child !== spinner) {
+          child.textContent = '';
+        }
+      }
+
+      const file = fileInput.files[0];
+      const formData = new FormData();
+      formData.append('file', file);
+
+      spinner.classList.remove('hidden');
+
+      // TODO: url should be configurable
+      try {
+        const response = await fetch('http://127.0.0.1:8000/infer', {
+          method: 'POST',
+          body: formData
+        });
+
+        spinner.classList.add('hidden');
+
+        const result = await response.text();
+        const textNode = document.createTextNode(result);
+        responseDiv.appendChild(textNode);
+      } catch (error) {
+        console.error(error);
+        spinner.classList.add('hidden');
+        const errorNode = document.createTextNode('Error uploading file: ' + error);
+        responseDiv.appendChild(errorNode);
+      }
+    });
+  </script>
+</body>
+
+</html>
