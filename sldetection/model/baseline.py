@@ -69,6 +69,7 @@ class BaselineTransformer(nn.Module):
     def forward(self, x):
         x = self.input_layer(x)
         x = self.positional_encoding(x)
-        x = self.encoder(x).mean(dim=1)
+        x = self.encoder(x)
+        x = x.mean(dim=1)
         x = self.linear(x)
         return x
