@@ -42,7 +42,7 @@ class BaselineTransformer(nn.Module):
         self,
         num_features: int,
         num_classes: int,
-        d_model: int = 512,
+        d_model: int = 64,
     ):
         """
         Initializes the model with the number of features and classes.
@@ -56,7 +56,9 @@ class BaselineTransformer(nn.Module):
         self.input_layer = nn.Linear(num_features, d_model)
         self.positional_encoding = PositionalEncoding(d_model)
 
-        self.encoder_layer = nn.TransformerEncoderLayer(d_model=d_model, nhead=8)
+        self.encoder_layer = nn.TransformerEncoderLayer(
+            d_model=d_model, nhead=4, batch_first=True
+        )
 
         self.encoder = nn.TransformerEncoder(self.encoder_layer, num_layers=6)
         self.linear = nn.Linear(d_model, num_classes)
@@ -68,7 +70,7 @@ class BaselineTransformer(nn.Module):
 
     def forward(self, x):
         x = self.input_layer(x)
-        x = self.positional_encoding(x)
+        # x = self.positional_encoding(x)
         x = self.encoder(x)
         x = x.mean(dim=1)
         x = self.linear(x)

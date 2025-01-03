@@ -76,15 +76,19 @@ def train_loop(
     model.to(device)
     model.train()
 
-    data_loader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
-    optimizer = torch.optim.Adam(model.parameters(), lr=0.01)
-    loss_fn = nn.CrossEntropyLoss()
+    data_loader = DataLoader(
+        dataset, batch_size=batch_size, shuffle=True, collate_fn=padded_collate
+    )
+
+    # optimizer = torch.optim.Adam(model.parameters(), lr=0.01)
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.01, momentum=0.9)
+    loss_fn = nn.CrossEntropyLoss().to(device)
 
     losses = []
     accuracies = []
     for epoch in range(epochs):
         for features, target in data_loader:
-            features = features.to(device)
+            features = features.to(device).float()
             target = target.to(device)
 
             optimizer.zero_grad()
@@ -97,6 +101,7 @@ def train_loop(
             optimizer.step()
 
             # Calculate accuracy
+            # TODO: replace with classification report for more accurate results
             _, predicted = torch.max(output, 1)
             correct = (predicted == target).sum().item()
             accuracy = correct / target.size(0)
@@ -126,7 +131,7 @@ def eval_model(model: nn.Module, dataset: SignLanguageDataset) -> None:
 
     features, target = next(iter(data_loader))
     features = features.to(device)
-    target_classes = target.to(device).cpu().numpy()
+    target_classes = target.cpu().numpy()
 
     output = model(features).detach().cpu().numpy()
 
@@ -164,7 +169,7 @@ def main():
 
     logging.info("Starting training...")
 
-    train_loop(model, train, 10, 1)
+    train_loop(model, train, 200, 10)
 
     save_model_checkpoint(model)
 
