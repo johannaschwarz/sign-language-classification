@@ -15,6 +15,7 @@ from mediapipe.tasks.python.vision.pose_landmarker import (
     PoseLandmarkerOptions,
     PoseLandmarkerResult,
 )
+
 from sldetection.preprocessing.mediapipe_helpers import (
     draw_hand_landmarks_on_image,
     draw_pose_landmarks_on_image,
@@ -149,33 +150,33 @@ class PoseExtractor(LandmarkExtractor):
     ) -> np.ndarray:
         """
         Converts mediapipe pose landmarks to features.
-        Only the World Landmarks are used for the output.
+        Only the Image Normalized Landmarks are used for the output.
 
         :param landmarks: list of mediapipe landmark results
         :returns: np.ndarray of features
         """
         temporal_features = []
         for landmark_result in landmark_results:
-            features = np.zeros((self._NUMBER_OF_LANDMARKS, 3))
+            features = np.zeros((self._NUMBER_OF_LANDMARKS, 3)) - 1
 
-            if not landmark_result.pose_world_landmarks:
+            if not landmark_result.pose_landmarks:
                 temporal_features.append(features)
                 continue
 
             features = np.array(
                 list(
                     map(
-                        lambda world_landmark: (
+                        lambda landmark: (
                             (
-                                world_landmark.x,
-                                world_landmark.y,
-                                world_landmark.z,
+                                landmark.x,
+                                landmark.y,
+                                landmark.z,
                             )
-                            if world_landmark.presence > self._PRESENCE_THRESHOLD
-                            else (0, 0, 0)
+                            if landmark.presence > self._PRESENCE_THRESHOLD
+                            else (-1, -1, -1)
                         ),
                         # we only have one pose per frame
-                        landmark_result.pose_world_landmarks[0],
+                        landmark_result.pose_landmarks[0],
                     )
                 )
             )
@@ -224,7 +225,7 @@ class HandLandmarkExtractor(LandmarkExtractor):
     ) -> np.ndarray:
         """
         Converts mediapipe hand landmarks to features.
-        The World Landmarks and the handedness are used for the output.
+        The Normalized Landmarks and the handedness are used for the output.
 
         :param landmarks: list of mediapipe landmark results
         :returns: np.ndarray of features
@@ -232,29 +233,26 @@ class HandLandmarkExtractor(LandmarkExtractor):
 
         temporal_features = []
         for landmark_result in landmark_results:
-            features = np.zeros((2, self._NUMBER_OF_LANDMARKS, 3))
+            features = np.zeros((2, self._NUMBER_OF_LANDMARKS, 3)) - 1
 
-            if (
-                not landmark_result.hand_world_landmarks
-                or not landmark_result.handedness
-            ):
+            if not landmark_result.hand_landmarks or not landmark_result.handedness:
                 temporal_features.append(features)
                 continue
 
             for landmarks, handedness in zip(
-                landmark_result.hand_world_landmarks, landmark_result.handedness
+                landmark_result.hand_landmarks, landmark_result.handedness
             ):
                 features[handedness[0].index] = np.array(
                     list(
                         map(
-                            lambda world_landmark: (
+                            lambda landmark: (
                                 (
-                                    world_landmark.x,
-                                    world_landmark.y,
-                                    world_landmark.z,
+                                    landmark.x,
+                                    landmark.y,
+                                    landmark.z,
                                 )
-                                if world_landmark.presence > self._PRESENCE_THRESHOLD
-                                else (0, 0, 0)
+                                if landmark.presence > self._PRESENCE_THRESHOLD
+                                else (-1, -1, -1)
                             ),
                             landmarks,
                         )
