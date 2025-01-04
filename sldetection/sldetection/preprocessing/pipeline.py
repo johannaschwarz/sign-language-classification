@@ -49,9 +49,18 @@ def extract_landmarks_from_video(
     :author: Niklas Rousset
     """
 
+    if not video_path.exists():
+        logging.error(f"Video file not found: {video_path}")
+        return
+
     frames, fps = extract_frames_from_video(video_path)
-    landmarks = extractor.extract_landmarks_from_video(frames, fps)
-    np.save(output_path, landmarks)
+    try:
+        landmarks = extractor.extract_landmarks_from_video(frames, fps)
+        np.save(output_path, landmarks)
+    except Exception as e:
+        logging.error(
+            f"An extraction error occurred: {e} - Ignoring {video_path.name} and continuing"
+        )
 
 
 def extract_landmarks_from_videos(
