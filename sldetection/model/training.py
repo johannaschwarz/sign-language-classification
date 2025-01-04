@@ -155,7 +155,7 @@ def main():
     dataset = SignLanguageDataset(
         [
             Path("data/preprocessed/wlasl/pose"),
-            # Path("data/preprocessed/wlasl/hand"),
+            Path("data/preprocessed/wlasl/hand"),
         ],
         wlasl_ground_truth,
     )
@@ -169,7 +169,7 @@ def main():
 
     logging.info("Starting training...")
 
-    train_loop(model, train, 200, 10)
+    train_loop(model, train, 1000, 64)
 
     save_model_checkpoint(model)
 
