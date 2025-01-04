@@ -26,10 +26,3 @@ pylint = "^3.3.2"
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
-
-[tool.pylint.'MESSAGES CONTROL']
-disable = "logging-fstring-interpolation"
-
-[tool.pylint.MAIN]
-extension-pkg-allow-list = "cv2"
-generated-members = "cv2.*"

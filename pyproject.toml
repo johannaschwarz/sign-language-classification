@@ -1,0 +1,6 @@
+[tool.pylint.'MESSAGES CONTROL']
+disable = "logging-fstring-interpolation"
+
+[tool.pylint.MAIN]
+extension-pkg-allow-list = "cv2"
+generated-members = "cv2.*"
