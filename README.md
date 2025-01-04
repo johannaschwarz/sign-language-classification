@@ -1,7 +1,5 @@
 # ws24-team-01 - Accessible Sign Language
 
-TODO!
-
 ## Setup
 
 Requirements:
@@ -13,16 +11,25 @@ Recommended Tools:
 - [poetry](https://python-poetry.org/)
 - [go-task](https://taskfile.dev/installation/)
 
+### Installing requirements
+
+#### Install python dependencies with poetry in the sldetection and server subdirectories
+
 ```bash
-# install python project and dependencies
+# run in sldetection and server subdirectories
 poetry install
-# download other requirements (mediapipe models)
-task setup
+```
+
+#### Download other requirements (mediapipe models)
+
+```bash
+# run in root directory 
+task model:setup
 ```
 
 ### Setup for preprocessing and training
 
-Create an .env file that contains information about where raw video data is stored and where the preprocessing steps should store extracted data.
+Create a .env file in the **sldetection subdirectory** that contains information about where raw video data is stored and where the preprocessing steps should store extracted data.
 
 ```bash
 VIDEO_DATA_DIR=#e.g. path to wlasl videos
@@ -30,27 +37,35 @@ LABEL_DATA=#e.g. path to wlasl JSON file
 EXTRACTION_OUTPUT_DIR=./data/preprocessed/wlasl
 ```
 
-
 ## Execute
 
-### Preprocessing
+These commands should be run in the root directory of the project.
+
+### Backend Server
 
 ```bash
-task preprocess -- pose hand
+task server:run
 ```
 
-#### Validate by drawing landmarks on video
+### Model
+
+#### Preprocessing
 
 ```bash
-task draw -- -e pose hand -f 66246.mp4
+task model:preprocess -- pose hand
 ```
 
-### Training
+##### Validate by drawing landmarks on video
 
 ```bash
-task train
+task model:draw -- -e pose hand -f 66246.mp4
 ```
 
+#### Training
+
+```bash
+task model:train
+```
 
 ## Documentation
 

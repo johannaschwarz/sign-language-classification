@@ -1,0 +1,18 @@
+[tool.poetry]
+name = "server"
+version = "0.1.0"
+description = "Backend Server for Requesting Model Inference"
+authors = [
+    "Johanna Schwarz <johanna@schwarzweb.de>", 
+    "Niklas Rousset <niklas.rousset@gmail.com>",
+]
+
+[tool.poetry.dependencies]
+python = "~=3.11.0"
+litestar = "^2.13.0"
+uvicorn = "^0.34.0"
+
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
