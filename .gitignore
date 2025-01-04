@@ -11,3 +11,5 @@ sldetection/models
 # data files
 sldetection/data
 *.mp4
+
+.DS_Store
