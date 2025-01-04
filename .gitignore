@@ -9,5 +9,5 @@ sldetection/models
 *.env
 
 # data files
-sldetection/data/
+sldetection/data
 *.mp4

@@ -154,8 +154,8 @@ def main():
 
     dataset = SignLanguageDataset(
         [
-            Path("data/preprocessed/wlasl/pose"),
-            Path("data/preprocessed/wlasl/hand"),
+            Path("sldetection/data/preprocessed/wlasl/pose"),
+            Path("sldetection/data/preprocessed/wlasl/hand"),
         ],
         wlasl_ground_truth,
     )
