@@ -60,10 +60,10 @@ def save_model_checkpoint(model: nn.Module) -> None:
 
 
 def train_loop(
-    model: nn.Module, 
-    train_dataset: SignLanguageDataset, 
+    model: nn.Module,
+    train_dataset: SignLanguageDataset,
     test_dataset: SignLanguageDataset,
-    epochs: int, 
+    epochs: int,
     batch_size: int,
 ) -> None:
     """
@@ -75,7 +75,7 @@ def train_loop(
     :param epochs: The number of epochs to train for
     :param batch_size: The batch size to use
 
-    :author: Johanna Schwarz
+    :authors: Johanna Schwarz, Niklas Rousset
     """
     device = _select_device()
     model.to(device)
@@ -95,7 +95,7 @@ def train_loop(
         if epoch % 100 == 0:
             eval_model(model, test_dataset)
             model.train()
-            
+
         for features, target in data_loader:
             features = features.to(device).float()
             target = target.to(device)
@@ -178,7 +178,7 @@ def main():
 
     logging.info("Starting training...")
 
-    train_loop(model, train, test,1000, 64)
+    train_loop(model, train, test, 1000, 64)
 
     save_model_checkpoint(model)
 
