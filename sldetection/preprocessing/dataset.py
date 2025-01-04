@@ -1,9 +1,12 @@
 import json
 from dataclasses import dataclass
+from functools import cached_property
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import torch
+from torch.nn.utils.rnn import pad_sequence
 from torch.utils.data import Dataset
 
 
@@ -58,6 +61,7 @@ class SignLanguageDataset(Dataset):
         for video in ground_truth:
             if all(
                 Path(f"{feature_path}/{video.video_id}.npy").exists()
+                and np.load(Path(f"{feature_path}/{video.video_id}.npy")).size > 0
                 for feature_path in feature_paths
             ):
                 self._videos.append(video)
@@ -70,13 +74,20 @@ class SignLanguageDataset(Dataset):
         """
         return len(self._videos)
 
-    def __getitem__(self, idx):
+    @cached_property
+    def classes(self) -> list[str]:
+        """
+        Get a list of all classes in the dataset
+        """
+        return list(set(video.gloss for video in self._videos))
+
+    def __getitem__(self, idx) -> tuple[torch.Tensor, int]:
         """
         Get the features and the target for a given index.
         If the dataset was initialized with transforms, the features and target will be transformed accordingly.
 
         :param idx: Index of the video
-        :return: Tuple of features and target
+        :return: Tuple of features and target identifier
 
         :author: Niklas Rousset
         """
@@ -93,23 +104,44 @@ class SignLanguageDataset(Dataset):
             raise ValueError(
                 "All feature vectors must have the same length / number of frames"
             )
+
         features = torch.cat(features_per_type, axis=1)
+        features = features.to(torch.float32)
 
-        features = features.permute(1, 0, 2)
-
-        start_frame = 0 if video_data.frame_start <= 0 else video_data.frame_start
-        end_frame = (
-            len(features[0]) if video_data.frame_end == -1 else video_data.frame_end
+        features = features.reshape(
+            features.shape[0], features.shape[1] * features.shape[2]
         )
 
-        features = features[:, start_frame:end_frame]
+        start_frame = 0 if video_data.frame_start < 0 else video_data.frame_start
+        end_frame = (
+            len(features) if video_data.frame_end == -1 else video_data.frame_end
+        )
+
+        if 0 <= start_frame < end_frame < frames:
+            features = features[start_frame:end_frame]
 
         target = video_data.gloss
         if self.transform:
             features = self.transform(features)
         if self.target_transform:
             target = self.target_transform(target)
-        return features, target
+
+        return features, self.classes.index(target)
+
+
+def padded_collate(batch: Any) -> tuple[torch.Tensor, torch.Tensor]:
+    """
+    Batches containing time series data of different lengths need to be padded to the same length.
+
+    :param batch: List of tuples containing the features and the target
+    :return: Tuple of padded features and targets
+
+    :author: Niklas Rousset
+    """
+    features, targets = zip(*batch)
+    features = pad_sequence(features, batch_first=True)
+    targets = torch.tensor(targets)
+    return features, targets
 
 
 def parse_wlasl_map(path: Path) -> list[VideoData]:
@@ -123,7 +155,6 @@ def parse_wlasl_map(path: Path) -> list[VideoData]:
     """
 
     wlasl = json.loads(path.read_text())
-
     video_data = []
     for gloss in wlasl:
         for video in gloss["instances"]:
@@ -132,7 +163,7 @@ def parse_wlasl_map(path: Path) -> list[VideoData]:
                     video_id=video["video_id"],
                     gloss=gloss["gloss"],
                     frame_start=video["frame_start"] - 1,  # wlasl is 1-indexed
-                    frame_end=video["frame_end"],
+                    frame_end=video["frame_end"] - 1,
                 )
             )
     return video_data
