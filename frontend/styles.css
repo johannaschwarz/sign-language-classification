@@ -67,7 +67,6 @@ button:hover {
 }
 
 #response {
-    white-space: pre-wrap;
     border: 1px solid #ccc;
     padding: 15px;
     border-radius: 5px;
@@ -84,6 +83,10 @@ button:hover {
     width: 30px;
     height: 30px;
     animation: spin 1s linear infinite;
+}
+
+.center {
+    text-align: center;
 }
 
 /* Simple utility class to hide the spinner by default */
