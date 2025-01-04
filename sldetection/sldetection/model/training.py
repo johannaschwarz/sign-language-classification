@@ -60,13 +60,18 @@ def save_model_checkpoint(model: nn.Module) -> None:
 
 
 def train_loop(
-    model: nn.Module, dataset: SignLanguageDataset, epochs: int, batch_size: int
+    model: nn.Module, 
+    train_dataset: SignLanguageDataset, 
+    test_dataset: SignLanguageDataset,
+    epochs: int, 
+    batch_size: int,
 ) -> None:
     """
     Train the given model on the given dataset for the given number of epochs.
 
     :param model: The model to train
-    :param dataset: The dataset to train on
+    :param train_dataset: The dataset to train on
+    :param test_dataset: The dataset to evaluate on
     :param epochs: The number of epochs to train for
     :param batch_size: The batch size to use
 
@@ -77,7 +82,7 @@ def train_loop(
     model.train()
 
     data_loader = DataLoader(
-        dataset, batch_size=batch_size, shuffle=True, collate_fn=padded_collate
+        train_dataset, batch_size=batch_size, shuffle=True, collate_fn=padded_collate
     )
 
     # optimizer = torch.optim.Adam(model.parameters(), lr=0.01)
@@ -86,7 +91,11 @@ def train_loop(
 
     losses = []
     accuracies = []
-    for epoch in range(epochs):
+    for epoch in range(1, epochs + 1):
+        if epoch % 100 == 0:
+            eval_model(model, test_dataset)
+            model.train()
+            
         for features, target in data_loader:
             features = features.to(device).float()
             target = target.to(device)
@@ -154,8 +163,8 @@ def main():
 
     dataset = SignLanguageDataset(
         [
-            Path("sldetection/data/preprocessed/wlasl/pose"),
-            Path("sldetection/data/preprocessed/wlasl/hand"),
+            Path("data/preprocessed/wlasl/pose"),
+            Path("data/preprocessed/wlasl/hand"),
         ],
         wlasl_ground_truth,
     )
@@ -169,7 +178,7 @@ def main():
 
     logging.info("Starting training...")
 
-    train_loop(model, train, 1000, 64)
+    train_loop(model, train, test,1000, 64)
 
     save_model_checkpoint(model)
 
