@@ -8,3 +8,7 @@ includes:
   server:
     taskfile: ./server/Taskfile.yml
     dir: ./server
+
+  client:
+    taskfile: ./frontend/Taskfile.yml
+    dir: ./frontend

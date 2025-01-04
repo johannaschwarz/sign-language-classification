@@ -1,0 +1,12 @@
+version: "3"
+
+tasks:
+  run:
+    desc: "Run the client"
+    cmds:
+      - cmd: open ./index.html
+        platforms: [darwin]
+      - cmd: xdg-open ./index.html
+        platforms: [linux]
+      - cmd: start ./index.html
+        platforms: [windows]
