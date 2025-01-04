@@ -1,0 +1,102 @@
+/* Basic page styling */
+body {
+    margin: 0;
+    padding: 0;
+    background: #f0f0f0;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    max-width: 600px;
+    margin: 50px auto;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    padding: 30px;
+}
+
+h1 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 30px;
+}
+
+h2 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 20px;
+}
+
+.upload-section {
+    text-align: center;
+    margin: 20px 0;
+}
+
+input[type="file"] {
+    padding: 5px;
+    font-size: 16px;
+}
+
+button {
+    margin-left: 10px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 5px;
+    transition: background-color 0.3s ease;
+}
+
+button:hover {
+    background-color: #45a049;
+}
+
+#videoPreviewContainer {
+    margin-top: 20px;
+}
+
+#response-container {
+    margin-top: 30px;
+}
+
+#response-title {
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+#response {
+    white-space: pre-wrap;
+    border: 1px solid #ccc;
+    padding: 15px;
+    border-radius: 5px;
+    background: #fafafa;
+    min-height: 50px;
+}
+
+/* Spinner styles */
+.spinner {
+    margin: 20px auto;
+    border: 8px solid #f3f3f3;
+    border-top: 8px solid #4CAF50;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    animation: spin 1s linear infinite;
+}
+
+/* Simple utility class to hide the spinner by default */
+.hidden {
+    display: none;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
