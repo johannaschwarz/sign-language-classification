@@ -16,8 +16,16 @@
       <button id="uploadBtn">Upload</button>
     </div>
 
-    <div id="videoPreviewContainer" class="hidden">
-      <video id="videoPreview" controls width="100%"></video>
+
+    <h2>Record a Video</h2>
+    <div class="center">
+      <video id="liveView" autoplay muted class="hidden" width="100%"></video>
+      <button id="recordToggleBtn">Start Recording</button>
+
+      <div id="videoPreviewContainer" class="hidden">
+        <video id="videoPreview" controls width="100%"></video>
+        <button id="uploadRecordedBtn" disabled>Upload Recorded Video</button>
+      </div>
     </div>
 
     <div id="response-container">
@@ -25,25 +33,118 @@
       <div id="response">
         <div class="spinner hidden" id="spinner"></div>
       </div>
+      <div class="center">
+        <button onclick="changeHost()">Change host</button>
+      </div>
     </div>
   </div>
 
   <script>
+    // Upload elements
     const fileInput = document.getElementById('fileInput');
     const uploadBtn = document.getElementById('uploadBtn');
-    const responseDiv = document.getElementById('response');
-    const spinner = document.getElementById('spinner');
+
+    // Recording elements
+    const liveView = document.getElementById('liveView');
+    const recordToggleBtn = document.getElementById('recordToggleBtn');
+    const uploadRecordedBtn = document.getElementById('uploadRecordedBtn');
     const videoPreview = document.getElementById('videoPreview');
     const videoPreviewContainer = document.getElementById('videoPreviewContainer');
 
-    // Show local video preview once a file is selected
-    fileInput.addEventListener('change', () => {
-      if (fileInput.files && fileInput.files.length > 0) {
-        videoPreviewContainer.classList.remove('hidden');
-        videoPreview.src = URL.createObjectURL(fileInput.files[0]);
-        videoPreview.load();
+    // Response elements
+    const responseDiv = document.getElementById('response');
+    const spinner = document.getElementById('spinner');
+
+    let stream;
+    let mediaRecorder;
+    let recordedChunks = [];
+    let isRecording = false;
+    let host = "http://127.0.0.1:8000/";
+
+    function changeHost() {
+      // Allow the user to change the host for the inference API
+      host = prompt("Enter a new host", host);
+      host = host.trim();
+      if (!host.endsWith("/")) {
+        host += "/";
+      }
+    }
+
+    async function initializeCamera() {
+      // Request camera access permission
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        liveView.srcObject = stream;
+        console.log('Camera initialized.');
+      } catch (error) {
+        console.error('Error initializing camera:', error);
+        alert('Camera access is required to record video.');
+      }
+    }
+
+    // Toggle recording state
+    recordToggleBtn.addEventListener('click', () => {
+      if (!isRecording) {
+        startRecording();
+      } else {
+        stopRecording();
       }
     });
+
+    async function startRecording() {
+      if (!stream) {
+        await initializeCamera();
+      }
+
+      liveView.classList.remove('hidden');
+
+      recordedChunks = [];
+      mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/mp4' });
+
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          recordedChunks.push(event.data);
+          console.log('Chunk added:', event.data.size);
+        }
+      };
+
+      mediaRecorder.onstop = () => {
+        const recordedBlob = new Blob(recordedChunks, { type: 'video/mp4' });
+        console.log('Recording stopped. Blob size:', recordedBlob.size);
+
+        if (recordedBlob.size > 0) {
+          videoPreviewContainer.classList.remove('hidden');
+          videoPreview.src = URL.createObjectURL(recordedBlob);
+          videoPreview.load();
+          uploadRecordedBtn.disabled = false;
+
+          // Handle upload button click
+          uploadRecordedBtn.onclick = async () => {
+            const formData = new FormData();
+            formData.append('file', recordedBlob, 'recorded-video.mp4');
+            await callVideoInference(formData);
+          };
+        } else {
+          console.error('Blob is empty.');
+        }
+      };
+
+      mediaRecorder.start();
+      isRecording = true;
+      console.log('Recording started.');
+
+      recordToggleBtn.textContent = 'Stop Recording';
+    }
+
+    function stopRecording() {
+      liveView.classList.add('hidden');
+
+      mediaRecorder.stop();
+      isRecording = false;
+      console.log('Recording stopped.');
+
+      recordToggleBtn.textContent = 'Start Recording';
+    }
 
     uploadBtn.addEventListener('click', async () => {
       if (!fileInput.files || fileInput.files.length === 0) {
@@ -60,6 +161,10 @@
       const file = fileInput.files[0];
       const formData = new FormData();
       formData.append('file', file);
+      await callVideoInference(file);
+    });
+
+    async function callVideoInference(formData) {
 
       spinner.classList.remove('hidden');
 
@@ -73,7 +178,8 @@
         spinner.classList.add('hidden');
 
         const result = await response.text();
-        const textNode = document.createTextNode(result);
+        const textNode = document.createElement("p");
+        textNode.textContent = result;
         responseDiv.appendChild(textNode);
       } catch (error) {
         console.error(error);
@@ -81,8 +187,12 @@
         const errorNode = document.createTextNode('Error uploading file: ' + error);
         responseDiv.appendChild(errorNode);
       }
-    });
+    }
+
+    // Initialize camera when the page is loaded
+    // window.onload = initializeCamera;
   </script>
+
 </body>
 
 </html>
