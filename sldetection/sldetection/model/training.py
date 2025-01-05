@@ -90,9 +90,8 @@ def train_loop(
     loss_fn = nn.CrossEntropyLoss().to(device)
 
     losses = []
-    accuracies = []
     for epoch in range(1, epochs + 1):
-        if epoch % 100 == 0:
+        if epoch % 50 == 0:
             eval_model(model, test_dataset)
             model.train()
 
@@ -109,15 +108,8 @@ def train_loop(
             loss.backward()
             optimizer.step()
 
-            # Calculate accuracy
-            # TODO: replace with classification report for more accurate results
-            _, predicted = torch.max(output, 1)
-            correct = (predicted == target).sum().item()
-            accuracy = correct / target.size(0)
-            accuracies.append(accuracy)
-
         logging.info(
-            f"Epoch {epoch}, Avg Loss: {np.mean(losses)}, Avg Acc: {np.mean(accuracies)}"
+            f"--- Epoch {epoch}, Avg Loss: {np.mean(losses)} ---"
         )
 
 
@@ -178,7 +170,7 @@ def main():
 
     logging.info("Starting training...")
 
-    train_loop(model, train, test, 1000, 64)
+    train_loop(model, train, test, 500, 64)
 
     save_model_checkpoint(model)
 
