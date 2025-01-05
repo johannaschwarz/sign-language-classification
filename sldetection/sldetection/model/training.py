@@ -86,7 +86,7 @@ def train_loop(
     )
 
     # optimizer = torch.optim.Adam(model.parameters(), lr=0.01)
-    optimizer = torch.optim.SGD(model.parameters(), lr=0.01, momentum=0.9)
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.001)
     loss_fn = nn.CrossEntropyLoss().to(device)
 
     losses = []
@@ -109,7 +109,7 @@ def train_loop(
             optimizer.step()
 
         logging.info(
-            f"--- Epoch {epoch}, Avg Loss: {np.mean(losses)} ---"
+            f"--- Epoch {epoch}, Avg Loss: {round(np.mean(losses), 2)} ---"
         )
 
 
