@@ -1,3 +1,5 @@
+import tempfile
+from pathlib import Path
 from typing import Annotated
 
 from litestar import Litestar, MediaType, post
@@ -7,6 +9,10 @@ from litestar.enums import RequestEncodingType
 from litestar.openapi.config import OpenAPIConfig
 from litestar.openapi.plugins import ScalarRenderPlugin
 from litestar.params import Body
+from litestar.status_codes import HTTP_400_BAD_REQUEST
+from sldetection.model.inference import Inferrer
+
+inferrer = Inferrer()
 
 
 @post("/infer", media_type=MediaType.TEXT)
@@ -15,11 +21,17 @@ async def handle_file_upload(
 ) -> str:
     """
     Upload a file to infer sign language from.
-    author: Johanna Schwarz
+    authors: Johanna Schwarz, Niklas Rousset
     """
-    content = await data.read()
-    print(data)
-    return f"received {data.filename}"
+
+    if data.content_type != "video/mp4":
+        return "Only mp4 files are accepted", HTTP_400_BAD_REQUEST
+
+    with tempfile.NamedTemporaryFile() as temp:
+        temp.write(await data.read())
+        gloss = inferrer.inference_on_video(Path(temp.name))
+
+    return gloss
 
 
 app = Litestar(

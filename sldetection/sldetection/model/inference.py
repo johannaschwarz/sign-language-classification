@@ -1,0 +1,112 @@
+import json
+import logging
+import os
+import sys
+from pathlib import Path
+
+import torch
+from dotenv import load_dotenv
+from sldetection.model.baseline import BaselineTransformer
+from sldetection.model.utils import select_device
+from sldetection.preprocessing.dataset import SignLanguageDataset
+from sldetection.preprocessing.landmark_extractor import (
+    HandLandmarkExtractor,
+    PoseExtractor,
+)
+from sldetection.preprocessing.pipeline import (
+    HAND_LANDMARK_EXTRACTOR_MODEL,
+    POSE_EXTRACTOR_MODEL,
+    extract_landmarks_from_video,
+)
+
+
+class Inferrer:
+    """
+    Class for performing inference on a video file.
+
+    :authors: Johanna Schwarz, Niklas Rousset
+    """
+
+    INFERENCE_MODEL_PATH = Path("..", "models", "inference_model.json")
+
+    def __init__(self):
+        """
+        Initializes the Inferrer.
+        """
+        self.pose_extractor = PoseExtractor(POSE_EXTRACTOR_MODEL)
+        self.hand_landmark_extractor = HandLandmarkExtractor(
+            HAND_LANDMARK_EXTRACTOR_MODEL
+        )
+
+        self.device = select_device()
+
+        with self.INFERENCE_MODEL_PATH.open("r") as f:
+            model_params = json.load(f)
+
+        self.model = BaselineTransformer(
+            model_params["num_features"], model_params["num_classes"]
+        )
+        self.model.load_state_dict(
+            torch.load(Path("..", model_params["model_path"]), weights_only=True)
+        )
+        self.model.to(self.device)
+        self.model.eval()
+
+        self.classes = model_params["classes"]
+
+    def inference_on_video(self, video_path: Path) -> str:
+        """
+        Perform inference on a given video file.
+
+        :param video_path: Path to the video file.
+        :return: The result of the inference.
+        """
+        pose_landmarks = extract_landmarks_from_video(self.pose_extractor, video_path)
+        hand_landmarks = extract_landmarks_from_video(
+            self.hand_landmark_extractor, video_path
+        )
+
+        features = (
+            SignLanguageDataset.landmarks_to_features([pose_landmarks, hand_landmarks])
+            .unsqueeze(0)
+            .to(self.device)
+        )
+
+        with torch.no_grad():
+            output = self.model(features)
+            prediction = self.classes[output.argmax().item()]
+
+        return prediction
+
+
+def main():
+    """
+    Main function for inference on a given video.
+
+    :authors: Johanna Schwarz, Niklas Rousset
+    """
+    if len(sys.argv) < 2:
+        logging.error(
+            "Please specify the video file to process. "
+            f"It should be located in {DATA_PATH}, as specified by the environment variable VIDEO_DATA_DIR"
+        )
+        return
+
+    video_path = DATA_PATH / sys.argv[1]
+    logging.info(f"Starting inference on video {video_path}...")
+
+    inferrer = Inferrer()
+    prediction = inferrer.inference_on_video(video_path)
+
+    logging.info(f"Prediction: {prediction}")
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+
+    load_dotenv()
+    if "VIDEO_DATA_DIR" not in os.environ:
+        raise ValueError("Please set the environment variable VIDEO_DATA_DIR")
+    DATA_PATH = Path(os.getenv("VIDEO_DATA_DIR"))
+
+    main()
