@@ -1,3 +1,4 @@
+import json
 import logging
 import os
 from datetime import datetime
@@ -8,19 +9,19 @@ import numpy as np
 import torch
 from dotenv import load_dotenv
 from sklearn.metrics import ConfusionMatrixDisplay, classification_report
-from torch import nn
-from torch.utils.data import DataLoader, random_split
-
 from sldetection.model.baseline import BaselineTransformer
+from sldetection.model.utils import select_device
 from sldetection.preprocessing.dataset import (
     SignLanguageDataset,
     padded_collate,
     parse_wlasl_map,
 )
+from torch import nn
+from torch.utils.data import DataLoader, random_split
 
 load_dotenv()
 
-MODEL_CHECKPOINTS = Path("models", "checkpoints")
+MODEL_CHECKPOINTS = Path("..", "models", "checkpoints")
 
 if "LABEL_DATA" not in os.environ:
     raise ValueError(
@@ -30,33 +31,32 @@ if "LABEL_DATA" not in os.environ:
 LABEL_DATA_PATH = Path(os.getenv("LABEL_DATA"))
 
 
-def _select_device() -> torch.device:
+def save_model_checkpoint(model: nn.Module, classes: list[str]) -> None:
     """
-    Selects the best possible device for torch operations.
-
-    :return: The preferred device depending on the hardware.
-
-    :author: Niklas Rousset
-    """
-    if torch.cuda.is_available():
-        return torch.device("cuda")
-    if torch.mps.is_available():
-        return torch.device("mps")
-    return torch.device("cpu")
-
-
-def save_model_checkpoint(model: nn.Module) -> None:
-    """
-    Saves a model state into the checkpoints directory.
+    Saves a model and associated data into the checkpoints directory.
 
     :author: Niklas Rousset
     """
     MODEL_CHECKPOINTS.mkdir(parents=True, exist_ok=True)
+    base = (
+        MODEL_CHECKPOINTS / f"checkpoint_{datetime.now().strftime('%d_%m_%Y_%H_%M_%S')}"
+    )
+    base.mkdir(parents=True, exist_ok=True)
     torch.save(
         model.state_dict(),
-        MODEL_CHECKPOINTS
-        / f"checkpoint_{datetime.now().strftime('%d_%m_%Y_%H_%M_%S')}.pth",
+        base / "parameters.pth",
     )
+
+    with (base / "model.json").open("w") as f:
+        json.dump(
+            {
+                "num_features": model.in_features,
+                "num_classes": len(classes),
+                "model_path": str(Path(*base.parts[1:]) / "parameters.pth"),
+                "classes": classes,
+            },
+            f,
+        )
 
 
 def train_loop(
@@ -77,7 +77,7 @@ def train_loop(
 
     :authors: Johanna Schwarz, Niklas Rousset
     """
-    device = _select_device()
+    device = select_device()
     model.to(device)
     model.train()
 
@@ -108,9 +108,7 @@ def train_loop(
             loss.backward()
             optimizer.step()
 
-        logging.info(
-            f"--- Epoch {epoch}, Avg Loss: {round(np.mean(losses), 2)} ---"
-        )
+        logging.info(f"--- Epoch {epoch}, Avg Loss: {round(np.mean(losses), 2)} ---")
 
 
 def eval_model(model: nn.Module, dataset: SignLanguageDataset) -> None:
@@ -122,7 +120,7 @@ def eval_model(model: nn.Module, dataset: SignLanguageDataset) -> None:
 
     :author: Johanna Schwarz, Niklas Rousset
     """
-    device = _select_device()
+    device = select_device()
     model.to(device)
     model.eval()
 
@@ -172,7 +170,7 @@ def main():
 
     train_loop(model, train, test, 500, 64)
 
-    save_model_checkpoint(model)
+    save_model_checkpoint(model, dataset.classes)
 
     logging.info("Starting evaluation...")
     eval_model(model, test)

@@ -11,6 +11,7 @@ authors = [
 python = "~=3.11.0"
 litestar = "^2.13.0"
 uvicorn = "^0.34.0"
+sldetection = { path = "../sldetection", develop = true }
 
 
 [build-system]

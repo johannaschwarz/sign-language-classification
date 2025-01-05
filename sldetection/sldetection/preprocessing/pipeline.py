@@ -6,7 +6,6 @@ from pathlib import Path
 
 import numpy as np
 from dotenv import load_dotenv
-
 from sldetection.preprocessing.landmark_extractor import (
     HandLandmarkExtractor,
     LandmarkExtractor,
@@ -17,26 +16,31 @@ from sldetection.preprocessing.utils import (
     get_videos_from_label_data,
 )
 
-load_dotenv()
-
-POSE_EXTRACTOR_MODEL = Path("./models/mediapipe/pose_landmarker_heavy.task")
-HAND_LANDMARK_EXTRACTOR_MODEL = Path("./models/mediapipe/hand_landmarker.task")
-
-if "VIDEO_DATA_DIR" not in os.environ:
-    raise ValueError("Please set the environment variable VIDEO_DATA_DIR")
-DATA_PATH = Path(os.getenv("VIDEO_DATA_DIR"))
-
-if "LABEL_DATA" not in os.environ:
-    raise ValueError("Please set the environment variable LABEL_DATA")
-LABEL_DATA = Path(os.getenv("LABEL_DATA"))
-
-
-if "EXTRACTION_OUTPUT_DIR" not in os.environ:
-    raise ValueError("Please set the environment variable EXTRACTION_OUTPUT_DIR")
-OUTPUT_PATH = Path(os.getenv("EXTRACTION_OUTPUT_DIR"))
+POSE_EXTRACTOR_MODEL = Path("../models/mediapipe/pose_landmarker_heavy.task")
+HAND_LANDMARK_EXTRACTOR_MODEL = Path("../models/mediapipe/hand_landmarker.task")
 
 
 def extract_landmarks_from_video(
+    extractor: LandmarkExtractor, video_path: Path
+) -> np.ndarray:
+    """
+    Extract landmarks from the given video.
+
+    :param extractor: The landmark extractor to use.
+    :param video_path: The path to the video.
+    :returns: The extracted landmarks.
+
+    :authors: Johanna Schwarz, Niklas Rousset
+    """
+    if not video_path.exists():
+        logging.error(f"Video file not found: {video_path}")
+        return
+
+    frames, fps = extract_frames_from_video(video_path)
+    return extractor.extract_landmarks_from_video(frames, fps)
+
+
+def extract_landmarks_from_video_to_file(
     extractor: LandmarkExtractor, video_path: Path, output_path: Path
 ) -> None:
     """
@@ -48,14 +52,8 @@ def extract_landmarks_from_video(
 
     :author: Niklas Rousset
     """
-
-    if not video_path.exists():
-        logging.error(f"Video file not found: {video_path}")
-        return
-
-    frames, fps = extract_frames_from_video(video_path)
     try:
-        landmarks = extractor.extract_landmarks_from_video(frames, fps)
+        landmarks = extract_landmarks_from_video(extractor, video_path)
         np.save(output_path, landmarks)
     except Exception as e:
         logging.error(
@@ -97,7 +95,7 @@ def extract_landmarks_from_videos(
 
             futures.append(
                 executor.submit(
-                    extract_landmarks_from_video,
+                    extract_landmarks_from_video_to_file,
                     extractor,
                     video_path,
                     video_data_output_path,
@@ -160,4 +158,19 @@ def main():
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
+
+    load_dotenv()
+
+    if "VIDEO_DATA_DIR" not in os.environ:
+        raise ValueError("Please set the environment variable VIDEO_DATA_DIR")
+    DATA_PATH = Path(os.getenv("VIDEO_DATA_DIR"))
+
+    if "LABEL_DATA" not in os.environ:
+        raise ValueError("Please set the environment variable LABEL_DATA")
+    LABEL_DATA = Path(os.getenv("LABEL_DATA"))
+
+    if "EXTRACTION_OUTPUT_DIR" not in os.environ:
+        raise ValueError("Please set the environment variable EXTRACTION_OUTPUT_DIR")
+    OUTPUT_PATH = Path(os.getenv("EXTRACTION_OUTPUT_DIR"))
+
     main()
