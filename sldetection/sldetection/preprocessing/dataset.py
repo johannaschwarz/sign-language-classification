@@ -81,6 +81,32 @@ class SignLanguageDataset(Dataset):
         """
         return list(set(video.gloss for video in self._videos))
 
+    @staticmethod
+    def landmarks_to_features(landmarks: list[np.ndarray]) -> torch.Tensor:
+        """
+        Convert landmarks to features
+
+        :param landmarks: List of landmarks
+        :return: Features
+
+        :author: Niklas Rousset
+        """
+        frames = len(landmarks[0])
+        if not all(f.shape[0] == frames for f in landmarks):
+            raise ValueError(
+                "All feature vectors must have the same length / number of frames"
+            )
+
+        landmarks = [torch.from_numpy(l) for l in landmarks]
+
+        features = torch.cat(landmarks, dim=1)
+        features = features.to(torch.float32)
+
+        features = features.reshape(
+            features.shape[0], features.shape[1] * features.shape[2]
+        )
+        return features
+
     def __getitem__(self, idx) -> tuple[torch.Tensor, int]:
         """
         Get the features and the target for a given index.
@@ -96,27 +122,17 @@ class SignLanguageDataset(Dataset):
         features_per_type = []
         for feature_path in self._feature_paths:
             features_per_type.append(
-                torch.from_numpy(np.load(f"{feature_path}/{video_data.video_id}.npy"))
+                np.load(f"{feature_path}/{video_data.video_id}.npy")
             )
 
-        frames = len(features_per_type[0])
-        if not all(f.shape[0] == frames for f in features_per_type):
-            raise ValueError(
-                "All feature vectors must have the same length / number of frames"
-            )
-
-        features = torch.cat(features_per_type, axis=1)
-        features = features.to(torch.float32)
-
-        features = features.reshape(
-            features.shape[0], features.shape[1] * features.shape[2]
-        )
+        features = self.landmarks_to_features(features_per_type)
 
         start_frame = 0 if video_data.frame_start < 0 else video_data.frame_start
         end_frame = (
             len(features) if video_data.frame_end == -1 else video_data.frame_end
         )
 
+        frames = len(features_per_type[0])
         if 0 <= start_frame < end_frame < frames:
             features = features[start_frame:end_frame]
 

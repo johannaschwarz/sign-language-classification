@@ -1,14 +1,6 @@
 version: "3"
 
 tasks:    
-  setup:
-    desc: "Setup the project"
-    cmds:
-      - mkdir -p models/mediapipe
-      - curl -o models/mediapipe/face_landmarker.task https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task
-      - curl -o models/mediapipe/pose_landmarker_heavy.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/latest/pose_landmarker_heavy.task
-      - curl -o models/mediapipe/hand_landmarker.task https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
-
   preprocess:
     desc: "Starts the preprocessing pipeline"
     cmds:
@@ -23,3 +15,8 @@ tasks:
     desc: "Trains the model"
     cmds:
       - poetry run python -m sldetection.model.training {{.CLI_ARGS}}
+
+  inference:
+    desc: "Runs inference on a video"
+    cmds:
+      - poetry run python -m sldetection.model.inference {{.CLI_ARGS}}

@@ -8,10 +8,11 @@ from sldetection.preprocessing.landmark_extractor import (
     HandLandmarkExtractor,
     PoseExtractor,
 )
+from sldetection.preprocessing.pipeline import (
+    HAND_LANDMARK_EXTRACTOR_MODEL,
+    POSE_EXTRACTOR_MODEL,
+)
 from sldetection.preprocessing.utils import extract_frames_from_video
-
-POSE_EXTRACTOR_MODEL = Path("./models/mediapipe/pose_landmarker_heavy.task")
-HAND_LANDMARK_EXTRACTOR_MODEL = Path("./models/mediapipe/hand_landmarker.task")
 
 
 def main():

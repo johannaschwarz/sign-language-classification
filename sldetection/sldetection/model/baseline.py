@@ -52,6 +52,7 @@ class BaselineTransformer(nn.Module):
         :param num_classes: Number of classes in the output
         """
         super().__init__()
+        self.in_features = num_features
 
         self.input_layer = nn.Linear(num_features, d_model)
         self.positional_encoding = PositionalEncoding(d_model)

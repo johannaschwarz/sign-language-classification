@@ -67,6 +67,12 @@ task model:draw -- -e pose hand -f 66246.mp4
 task model:train
 ```
 
+#### Inference
+
+```bash
+task model:inference -- 66246.mp4
+```
+
 ## Documentation
 
 - [Dataset "research"](docs/datasets.md)

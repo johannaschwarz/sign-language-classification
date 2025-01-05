@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "sldetection"
-version = "0.1.0"
+version = "0.1.1"
 description = "A Sign Language Model"
 authors = [
     "Johanna Schwarz <johanna@schwarzweb.de>", 
