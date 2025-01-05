@@ -30,11 +30,13 @@
 
     <div id="response-container">
       <div id="response-title">Server Response:</div>
-      <div id="response">
+      <div id="responses">
         <div class="spinner hidden" id="spinner"></div>
+        <div id="response"></div>
       </div>
       <div class="center">
         <button onclick="changeHost()">Change host</button>
+        <button onclick="clearResponse()">Clear</button>
       </div>
     </div>
   </div>
@@ -68,6 +70,10 @@
       if (!host.endsWith("/")) {
         host += "/";
       }
+    }
+
+    function clearResponse() {
+      responseDiv.textContent = '';
     }
 
     async function initializeCamera() {
@@ -170,7 +176,7 @@
 
       // TODO: url should be configurable
       try {
-        const response = await fetch('http://127.0.0.1:8000/infer', {
+        const response = await fetch(host + '/infer', {
           method: 'POST',
           body: formData
         });
@@ -184,7 +190,8 @@
       } catch (error) {
         console.error(error);
         spinner.classList.add('hidden');
-        const errorNode = document.createTextNode('Error uploading file: ' + error);
+        const errorNode = document.createElement("p");
+        errorNode.innerText = 'Error uploading file: ' + error;
         responseDiv.appendChild(errorNode);
       }
     }
