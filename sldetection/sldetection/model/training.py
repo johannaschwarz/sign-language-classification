@@ -33,6 +33,11 @@ if "LABEL_DATA" not in os.environ:
 LABEL_DATA_PATH = Path(os.getenv("LABEL_DATA"))
 
 
+if "EXTRACTION_OUTPUT_DIR" not in os.environ:
+    raise ValueError("Please set the environment variable EXTRACTION_OUTPUT_DIR")
+DATA_PATH = Path(os.getenv("EXTRACTION_OUTPUT_DIR"))
+
+
 def save_model_checkpoint(model: nn.Module, classes: list[str]) -> None:
     """
     Saves a model and associated data into the checkpoints directory.
@@ -84,7 +89,7 @@ def train_loop(
     model.train()
 
     data_loader = DataLoader(
-        train_dataset, batch_size=batch_size, shuffle=True, collate_fn=padded_collate
+        train_dataset, batch_size=batch_size, shuffle=False, collate_fn=padded_collate
     )
 
     # optimizer = torch.optim.Adam(model.parameters(), lr=0.01)
@@ -159,14 +164,21 @@ def main():
         default=500,
         help="Number of epochs to train the model",
     )
+    parser.add_argument(
+        "-b",
+        "--batch-size",
+        type=int,
+        default=64,
+        help="Batch size to use for training",
+    )
     args = parser.parse_args()
 
     wlasl_ground_truth = parse_wlasl_map(LABEL_DATA_PATH)
 
     dataset = SignLanguageDataset(
         [
-            Path("data/preprocessed/wlasl/pose"),
-            Path("data/preprocessed/wlasl/hand"),
+            Path(DATA_PATH, "pose"),
+            Path(DATA_PATH, "hand"),
         ],
         wlasl_ground_truth,
     )
@@ -174,13 +186,17 @@ def main():
     if len(dataset) == 0:
         raise ValueError("Your dataset is empty, there is nothing to learn from it.")
 
-    train, test = random_split(dataset, [0.8, 0.2])
+    train, test = random_split(
+        dataset, [0.8, 0.2], generator=torch.Generator().manual_seed(42)
+    )
 
     model = BaselineTransformer(dataset[0][0].shape[1], len(dataset.classes))
 
-    logging.info(f"Starting training... (Epochs: {args.epochs})")
+    logging.info(
+        f"Starting training... (Epochs: {args.epochs}, Batch-Size: {args.batch_size})"
+    )
 
-    train_loop(model, train, test, args.epochs, 64)
+    train_loop(model, train, test, args.epochs, args.batch_size)
 
     save_model_checkpoint(model, dataset.classes)
 
