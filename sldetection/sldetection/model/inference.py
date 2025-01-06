@@ -54,12 +54,12 @@ class Inferrer:
 
         self.classes = model_params["classes"]
 
-    def inference_on_video(self, video_path: Path) -> str:
+    def inference_on_video(self, video_path: Path) -> tuple[str, float]:
         """
         Perform inference on a given video file.
 
         :param video_path: Path to the video file.
-        :return: The result of the inference.
+        :return: The result of the inference and the confidence of the model.
         """
         pose_landmarks = extract_landmarks_from_video(self.pose_extractor, video_path)
         hand_landmarks = extract_landmarks_from_video(
@@ -76,7 +76,7 @@ class Inferrer:
             output = self.model(features)
             prediction = self.classes[output.argmax().item()]
 
-        return prediction
+        return (prediction, torch.softmax(output, dim=1).max().item())
 
 
 def main():
@@ -96,9 +96,11 @@ def main():
     logging.info(f"Starting inference on video {video_path}...")
 
     inferrer = Inferrer()
-    prediction = inferrer.inference_on_video(video_path)
+    prediction, confidence = inferrer.inference_on_video(video_path)
 
-    logging.info(f"Prediction: {prediction}")
+    logging.info(
+        f" Prediction: {prediction}, Confidence: {round(confidence * 100, 2)}%"
+    )
 
 
 if __name__ == "__main__":
