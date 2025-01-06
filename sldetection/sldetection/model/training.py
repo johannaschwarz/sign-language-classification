@@ -1,3 +1,4 @@
+import argparse
 import json
 import logging
 import os
@@ -9,6 +10,9 @@ import numpy as np
 import torch
 from dotenv import load_dotenv
 from sklearn.metrics import ConfusionMatrixDisplay, classification_report
+from torch import nn
+from torch.utils.data import DataLoader, random_split
+
 from sldetection.model.baseline import BaselineTransformer
 from sldetection.model.utils import select_device
 from sldetection.preprocessing.dataset import (
@@ -16,8 +20,6 @@ from sldetection.preprocessing.dataset import (
     padded_collate,
     parse_wlasl_map,
 )
-from torch import nn
-from torch.utils.data import DataLoader, random_split
 
 load_dotenv()
 
@@ -149,6 +151,16 @@ def main():
     :authors: Johanna Schwarz, Niklas Rousset
     """
 
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "-e",
+        "--epochs",
+        type=int,
+        default=500,
+        help="Number of epochs to train the model",
+    )
+    args = parser.parse_args()
+
     wlasl_ground_truth = parse_wlasl_map(LABEL_DATA_PATH)
 
     dataset = SignLanguageDataset(
@@ -166,9 +178,9 @@ def main():
 
     model = BaselineTransformer(dataset[0][0].shape[1], len(dataset.classes))
 
-    logging.info("Starting training...")
+    logging.info(f"Starting training... (Epochs: {args.epochs})")
 
-    train_loop(model, train, test, 500, 64)
+    train_loop(model, train, test, args.epochs, 64)
 
     save_model_checkpoint(model, dataset.classes)
 
