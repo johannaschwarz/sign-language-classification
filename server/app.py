@@ -1,8 +1,8 @@
 import tempfile
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated
 
-from litestar import Litestar, MediaType, post
+from litestar import Litestar, post
 from litestar.config.cors import CORSConfig
 from litestar.datastructures import UploadFile
 from litestar.enums import RequestEncodingType
