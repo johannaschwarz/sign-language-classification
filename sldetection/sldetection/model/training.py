@@ -72,6 +72,7 @@ def train_loop(
     test_dataset: SignLanguageDataset,
     epochs: int,
     batch_size: int,
+    lr: float = 0.001,
 ) -> None:
     """
     Train the given model on the given dataset for the given number of epochs.
@@ -92,14 +93,14 @@ def train_loop(
         train_dataset, batch_size=batch_size, shuffle=False, collate_fn=padded_collate
     )
 
-    # optimizer = torch.optim.Adam(model.parameters(), lr=0.01)
-    optimizer = torch.optim.SGD(model.parameters(), lr=0.001)
+    # optimizer = torch.optim.Adam(model.parameters(), lr=lr)
+    optimizer = torch.optim.SGD(model.parameters(), lr=lr)
     loss_fn = nn.CrossEntropyLoss().to(device)
 
     losses = []
     for epoch in range(1, epochs + 1):
         if epoch % 50 == 0:
-            eval_model(model, test_dataset)
+            eval_model(model, test_dataset, show_confusion_matrix=False)
             model.train()
 
         for features, target in data_loader:
@@ -118,7 +119,9 @@ def train_loop(
         logging.info(f"--- Epoch {epoch}, Avg Loss: {round(np.mean(losses), 2)} ---")
 
 
-def eval_model(model: nn.Module, dataset: SignLanguageDataset) -> None:
+def eval_model(
+    model: nn.Module, dataset: SignLanguageDataset, show_confusion_matrix: bool = True
+) -> None:
     """
     Evaluate the given model on the given dataset.
 
@@ -146,9 +149,10 @@ def eval_model(model: nn.Module, dataset: SignLanguageDataset) -> None:
     logging.info(
         classification_report(target_classes, predicted, labels=dataset.dataset.classes)
     )
-    ConfusionMatrixDisplay.from_predictions(target_classes, predicted)
 
-    plt.show()
+    if show_confusion_matrix:
+        ConfusionMatrixDisplay.from_predictions(target_classes, predicted)
+        plt.show()
 
 
 def main():
@@ -163,7 +167,7 @@ def main():
         "-e",
         "--epochs",
         type=int,
-        default=500,
+        default=350,
         help="Number of epochs to train the model",
     )
     parser.add_argument(
@@ -172,6 +176,13 @@ def main():
         type=int,
         default=64,
         help="Batch size to use for training",
+    )
+    parser.add_argument(
+        "-lr",
+        "--learning-rate",
+        type=float,
+        default=0.001,
+        help="Learning rate to use for training",
     )
     args = parser.parse_args()
 
@@ -188,17 +199,18 @@ def main():
     if len(dataset) == 0:
         raise ValueError("Your dataset is empty, there is nothing to learn from it.")
 
+    logging.info(f"Selected dataset: {DATA_PATH.parts[-1]}")
+
     train, test = random_split(
         dataset, [0.8, 0.2], generator=torch.Generator().manual_seed(42)
     )
 
     model = BaselineTransformer(dataset[0][0].shape[1], len(dataset.classes))
-
     logging.info(
-        f"Starting training... (Epochs: {args.epochs}, Batch-Size: {args.batch_size})"
+        f"Starting training... (Epochs: {args.epochs}, Batch-Size: {args.batch_size}, Learning-Rate: {args.learning_rate})"
     )
 
-    train_loop(model, train, test, args.epochs, args.batch_size)
+    train_loop(model, train, test, args.epochs, args.batch_size, args.learning_rate)
 
     save_model_checkpoint(model, dataset.classes)
 
