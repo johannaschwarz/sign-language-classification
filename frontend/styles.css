@@ -37,7 +37,46 @@ input[type="file"] {
     font-size: 16px;
 }
 
-button {
+.tabs {
+    display: flex;
+    justify-content: space-between;
+}
+
+.tablink {
+    background-color: #ccc;
+    border: 1px solid #ccc;
+    border-bottom: none;
+    border-radius: 5px 5px 0 0;
+    padding: 10px 15px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    flex-grow: 1;
+}
+
+.tablink:hover {
+    background-color: #ddd;
+}
+
+.tablink.active {
+    background-color: #fff;
+}
+
+.tablink:not(:last-child) {
+    margin-right: 1px;
+}
+
+.tablink:not(:first-child) {
+    margin-left: 1px;
+}
+
+.tabcontent {
+    padding: 20px;
+    border: 1px solid #ccc;
+    border-radius: 0 0 5px 5px;
+    border-top: none;
+}
+
+.btn {
     margin-left: 10px;
     background-color: #4CAF50;
     color: white;
@@ -49,7 +88,7 @@ button {
     transition: background-color 0.3s ease;
 }
 
-button:hover {
+.btn:hover {
     background-color: #45a049;
 }
 

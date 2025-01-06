@@ -8,23 +8,35 @@
 </head>
 
 <body>
+  <h1>Sign Language Detection</h1>
+
   <div class="container">
-    <h1>Sign Language Detection</h1>
-    <h2>Upload an MP4 File</h2>
-    <div class="upload-section">
-      <input type="file" id="fileInput" accept="video/mp4" />
-      <button id="uploadBtn">Upload</button>
+    <div class="tabs">
+      <button class="tablink active" id="Upload-toggle" onclick="openTab(event, 'Upload')">Upload</button>
+      <button class="tablink" id="Record-toggle" onclick="openTab(event, 'Record')">Record</button>
     </div>
 
+    <div id="Upload" class="tabcontent">
+      <h2>Upload an MP4 File</h2>
+      <div class="upload-section">
+        <input type="file" id="fileInput" accept="video/mp4" />
+        <video id="uploadedVideoPreview" controls width="100%" class="hidden"></video>
+        <div class="center">
+          <button class="btn" id="uploadBtn">Upload</button>
+        </div>
+      </div>
+    </div>
 
-    <h2>Record a Video</h2>
-    <div class="center">
-      <video id="liveView" autoplay muted class="hidden" width="100%"></video>
-      <button id="recordToggleBtn">Start Recording</button>
+    <div id="Record" class="tabcontent hidden">
+      <h2>Record a Video</h2>
+      <div class="center">
+        <video id="liveView" autoplay muted class="hidden" width="100%"></video>
+        <button class="btn" id="recordToggleBtn">Start Recording</button>
 
-      <div id="videoPreviewContainer" class="hidden">
-        <video id="videoPreview" controls width="100%"></video>
-        <button id="uploadRecordedBtn" disabled>Upload Recorded Video</button>
+        <div id="videoPreviewContainer" class="hidden">
+          <video id="videoPreview" controls width="100%"></video>
+          <button class="btn" id="uploadRecordedBtn" disabled>Upload Recorded Video</button>
+        </div>
       </div>
     </div>
 
@@ -35,13 +47,23 @@
         <div id="response"></div>
       </div>
       <div class="center">
-        <button onclick="changeHost()">Change host</button>
-        <button onclick="clearResponse()">Clear</button>
+        <p>Server-Host: <span id="host"></span></p>
+        <button class="btn" onclick="changeHost()">Change host</button>
       </div>
     </div>
   </div>
 
   <script>
+    let currentTab = 'Upload';
+
+    function openTab(evt, tabName) {
+      document.getElementById(currentTab).classList.toggle("hidden");
+      document.getElementById(currentTab + "-toggle").classList.remove("active");
+      document.getElementById(tabName).classList.toggle("hidden");
+      evt.currentTarget.classList.add("active");
+      currentTab = tabName;
+    }
+
     // Upload elements
     const fileInput = document.getElementById('fileInput');
     const uploadBtn = document.getElementById('uploadBtn');
@@ -53,7 +75,8 @@
     const videoPreview = document.getElementById('videoPreview');
     const videoPreviewContainer = document.getElementById('videoPreviewContainer');
 
-    // Response elements
+    // Response/Server elements
+    const hostSpan = document.getElementById('host');
     const responseDiv = document.getElementById('response');
     const spinner = document.getElementById('spinner');
 
@@ -62,18 +85,21 @@
     let recordedChunks = [];
     let isRecording = false;
     let host = "http://127.0.0.1:8000/";
+    hostSpan.textContent = host;
+
+
 
     function changeHost() {
       // Allow the user to change the host for the inference API
-      host = prompt("Enter a new host", host);
+      let new_host = prompt("Enter a new host", host);
+      if (new_host === null) {
+        return;
+      }
       host = host.trim();
       if (!host.endsWith("/")) {
         host += "/";
       }
-    }
-
-    function clearResponse() {
-      responseDiv.textContent = '';
+      hostSpan.textContent = host;
     }
 
     async function initializeCamera() {
@@ -152,6 +178,17 @@
       recordToggleBtn.textContent = 'Start Recording';
     }
 
+
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files[0];
+      if (file) {
+        const videoPreview = document.getElementById('uploadedVideoPreview');
+        videoPreview.src = URL.createObjectURL(file);
+        videoPreview.classList.remove('hidden');
+        videoPreview.load();
+      }
+    });
+
     uploadBtn.addEventListener('click', async () => {
       if (!fileInput.files || fileInput.files.length === 0) {
         alert('Please select an MP4 file to upload.');
@@ -165,18 +202,20 @@
       }
 
       const file = fileInput.files[0];
+      console.log(file);
       const formData = new FormData();
-      formData.append('file', file);
-      await callVideoInference(file);
+      formData.append('file', file, file.name);
+      console.log(formData);
+      await callVideoInference(formData);
     });
 
     async function callVideoInference(formData) {
-
+      responseDiv.textContent = '';
       spinner.classList.remove('hidden');
 
       // TODO: url should be configurable
       try {
-        const response = await fetch(host + '/infer', {
+        const response = await fetch(host + 'infer', {
           method: 'POST',
           body: formData
         });
