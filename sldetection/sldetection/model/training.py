@@ -143,7 +143,9 @@ def eval_model(model: nn.Module, dataset: SignLanguageDataset) -> None:
 
     predicted = np.argmax(output, axis=1)
 
-    logging.info(classification_report(target_classes, predicted))
+    logging.info(
+        classification_report(target_classes, predicted, labels=dataset.dataset.classes)
+    )
     ConfusionMatrixDisplay.from_predictions(target_classes, predicted)
 
     plt.show()
