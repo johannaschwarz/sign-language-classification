@@ -47,7 +47,7 @@ class SpoterWlaslDataset(Dataset):
         self.videos = []
         for _, row in df.iterrows():
             skeleton_points = []
-            for col in df.columns:
+            for col in sorted(df.columns):
                 if col == "labels":
                     continue
                 skeleton_points.append(torch.tensor(json.loads(row[col])))
@@ -64,8 +64,7 @@ class SpoterWlaslDataset(Dataset):
         features = self.videos[idx].float()
         target = self.classes.index(self.labels.iloc[idx])
 
-        features -= 0.5
-
+        features = features - 0.5
         return features, target
 
 
@@ -186,10 +185,12 @@ class SignLanguageDataset(Dataset):
             target = self.target_transform(target)
 
         # drop Z coordinate
-        features = features[:, :2]
+        features = features.view(features.shape[0], -1, 3)[:, :, :2].reshape(
+            features.shape[0], -1
+        )
 
         # map value range from 0 - 1 to -0.5 - 0.5 for valid image coords
-        features -= 0.5
+        features = features - 0.5
 
         return features, self.classes.index(target)
 
