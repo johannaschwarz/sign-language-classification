@@ -10,9 +10,6 @@ import numpy as np
 import torch
 from dotenv import load_dotenv
 from sklearn.metrics import ConfusionMatrixDisplay, classification_report
-from torch import nn
-from torch.utils.data import DataLoader, random_split
-
 from sldetection.model.baseline import BaselineTransformer
 from sldetection.model.utils import select_device
 from sldetection.preprocessing.dataset import (
@@ -20,6 +17,8 @@ from sldetection.preprocessing.dataset import (
     padded_collate,
     parse_wlasl_map,
 )
+from torch import nn
+from torch.utils.data import DataLoader, random_split
 
 load_dotenv()
 
@@ -146,9 +145,7 @@ def eval_model(
 
     predicted = np.argmax(output, axis=1)
 
-    logging.info(
-        classification_report(target_classes, predicted, labels=dataset.dataset.classes)
-    )
+    logging.info(classification_report(target_classes, predicted))
 
     if show_confusion_matrix:
         ConfusionMatrixDisplay.from_predictions(target_classes, predicted)
