@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import pandas as pd
 import torch
 from torch.nn.utils.rnn import pad_sequence
 from torch.utils.data import Dataset
@@ -26,6 +27,46 @@ class VideoData:
     gloss: str
     frame_start: int
     frame_end: int
+
+
+class SpoterWlaslDataset(Dataset):
+
+    def __init__(self, file: Path) -> None:
+        df = pd.read_csv(file).drop(
+            columns=[
+                "video_fps",
+                "video_size_width",
+                "video_size_height",
+                "root_X",
+                "root_Y",
+            ]
+        )
+
+        self.labels = df["labels"]
+
+        self.videos = []
+        for _, row in df.iterrows():
+            skeleton_points = []
+            for col in df.columns:
+                if col == "labels":
+                    continue
+                skeleton_points.append(torch.tensor(json.loads(row[col])))
+
+            skeleton_points = torch.stack(skeleton_points)
+            self.videos.append(skeleton_points.T)
+
+        self.classes = list(set(self.labels))
+
+    def __len__(self) -> int:
+        return len(self.labels)
+
+    def __getitem__(self, idx) -> tuple[torch.Tensor, int]:
+        features = self.videos[idx].float()
+        target = self.classes.index(self.labels.iloc[idx])
+
+        features -= 0.5
+
+        return features, target
 
 
 class SignLanguageDataset(Dataset):
@@ -57,6 +98,8 @@ class SignLanguageDataset(Dataset):
 
         self._feature_paths = feature_paths
         self._videos: list[VideoData] = []
+
+        # TODO: apply wlasl splits
 
         for video in ground_truth:
             if all(
@@ -141,6 +184,12 @@ class SignLanguageDataset(Dataset):
             features = self.transform(features)
         if self.target_transform:
             target = self.target_transform(target)
+
+        # drop Z coordinate
+        features = features[:, :2]
+
+        # map value range from 0 - 1 to -0.5 - 0.5 for valid image coords
+        features -= 0.5
 
         return features, self.classes.index(target)
 
