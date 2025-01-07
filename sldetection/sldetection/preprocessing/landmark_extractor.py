@@ -29,8 +29,6 @@ class LandmarkExtractor(ABC):
     :authors: Johanna Schwarz, Niklas Rousset
     """
 
-    _PRESENCE_THRESHOLD = 0.5
-
     @abstractmethod
     def _create_landmarker(self):
         """
@@ -172,8 +170,6 @@ class PoseExtractor(LandmarkExtractor):
                                 landmark.y,
                                 landmark.z,
                             )
-                            if landmark.presence > self._PRESENCE_THRESHOLD
-                            else (-1, -1, -1)
                         ),
                         # we only have one pose per frame
                         landmark_result.pose_landmarks[0],
@@ -251,8 +247,6 @@ class HandLandmarkExtractor(LandmarkExtractor):
                                     landmark.y,
                                     landmark.z,
                                 )
-                                if landmark.presence > self._PRESENCE_THRESHOLD
-                                else (-1, -1, -1)
                             ),
                             landmarks,
                         )
