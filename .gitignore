@@ -13,3 +13,4 @@ sldetection/data
 *.mp4
 
 .DS_Store
+.vscode
