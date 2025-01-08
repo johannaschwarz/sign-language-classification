@@ -41,10 +41,18 @@ EXTRACTION_OUTPUT_DIR=./data/preprocessed/wlasl
 
 These commands should be run in the root directory of the project.
 
-### Backend Server
+### User Interface
+
+#### Run Server
 
 ```bash
 task server:run
+```
+
+#### Run Frontend Client
+
+```bash
+task client:run
 ```
 
 ### Model
