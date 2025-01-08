@@ -157,7 +157,7 @@ def eval_model(
             all_targets.extend(target.cpu().numpy())
             all_predictions.extend(predicted)
 
-    logging.info(classification_report(all_targets, all_predictions))
+    logging.info("\n" + classification_report(all_targets, all_predictions))
 
     if show_confusion_matrix:
         ConfusionMatrixDisplay.from_predictions(all_targets, all_predictions)
