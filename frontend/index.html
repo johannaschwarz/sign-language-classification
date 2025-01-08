@@ -41,14 +41,14 @@
     </div>
 
     <div id="response-container">
-      <div id="response-title">Server Response:</div>
+      <div id="response-title">Response:</div>
       <div id="responses">
         <div class="spinner hidden" id="spinner"></div>
         <div id="response"></div>
       </div>
       <div class="center">
-        <p>Server-Host: <span id="host"></span></p>
-        <button class="btn" onclick="changeHost()">Change host</button>
+        <p style="color: gray; display: inline;">Server-Host: <span id="host"></span></p>
+        <button class="host-btn" onclick="changeHost()" style="display: inline;">Change host</button>
       </div>
     </div>
   </div>
@@ -209,11 +209,38 @@
       await callVideoInference(formData);
     });
 
+    function displayResponse(response) {
+      const responseContainer = document.getElementById('response');
+      responseContainer.innerHTML = ''; // Clear previous response
+
+      try {
+        const parsedResponse = JSON.parse(response);
+        const topFive = parsedResponse.top_five;
+
+        const heading = document.createElement('h4');
+        heading.textContent = 'Top Five';
+        responseContainer.appendChild(heading);
+
+        const list = document.createElement('ul');
+        topFive.forEach(item => {
+          const listItem = document.createElement('li');
+          listItem.innerHTML = `<strong>${item[0]}</strong>: ${item[1]}`;
+          list.appendChild(listItem);
+        });
+
+        responseContainer.appendChild(list);
+      } catch (error) {
+        spinner.classList.add('hidden');
+        const errorNode = document.createElement('p');
+        errorNode.textContent = 'Error: ' + response;
+        responseContainer.appendChild(errorNode);
+      }
+    }
+
     async function callVideoInference(formData) {
       responseDiv.textContent = '';
       spinner.classList.remove('hidden');
 
-      // TODO: url should be configurable
       try {
         const response = await fetch(host + 'infer', {
           method: 'POST',
@@ -223,9 +250,7 @@
         spinner.classList.add('hidden');
 
         const result = await response.text();
-        const textNode = document.createElement("p");
-        textNode.textContent = result;
-        responseDiv.appendChild(textNode);
+        displayResponse(result);
       } catch (error) {
         console.error(error);
         spinner.classList.add('hidden');
