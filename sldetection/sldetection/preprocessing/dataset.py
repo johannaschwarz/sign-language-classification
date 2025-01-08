@@ -27,45 +27,7 @@ class VideoData:
     gloss: str
     frame_start: int
     frame_end: int
-
-
-class SpoterWlaslDataset(Dataset):
-
-    def __init__(self, file: Path) -> None:
-        df = pd.read_csv(file).drop(
-            columns=[
-                "video_fps",
-                "video_size_width",
-                "video_size_height",
-                "root_X",
-                "root_Y",
-            ]
-        )
-
-        self.labels = df["labels"]
-
-        self.videos = []
-        for _, row in df.iterrows():
-            skeleton_points = []
-            for col in sorted(df.columns):
-                if col == "labels":
-                    continue
-                skeleton_points.append(torch.tensor(json.loads(row[col])))
-
-            skeleton_points = torch.stack(skeleton_points)
-            self.videos.append(skeleton_points.T)
-
-        self.classes = list(set(self.labels))
-
-    def __len__(self) -> int:
-        return len(self.labels)
-
-    def __getitem__(self, idx) -> tuple[torch.Tensor, int]:
-        features = self.videos[idx].float()
-        target = self.classes.index(self.labels.iloc[idx])
-
-        features = features - 0.5
-        return features, target
+    split: str
 
 
 class SignLanguageDataset(Dataset):
@@ -80,6 +42,7 @@ class SignLanguageDataset(Dataset):
         self,
         feature_paths: list[Path],
         ground_truth: list[VideoData],
+        split: list[str] | str | None = None,
         transform=None,
         target_transform=None,
     ) -> None:
@@ -98,9 +61,12 @@ class SignLanguageDataset(Dataset):
         self._feature_paths = feature_paths
         self._videos: list[VideoData] = []
 
-        # TODO: apply wlasl splits
-
         for video in ground_truth:
+            if split and (
+                (isinstance(split, str) and video.split != split)
+                or (isinstance(split, list) and video.split not in split)
+            ):
+                continue
             if all(
                 Path(f"{feature_path}/{video.video_id}.npy").exists()
                 and np.load(Path(f"{feature_path}/{video.video_id}.npy")).size > 0
@@ -236,6 +202,7 @@ def parse_wlasl_map(path: Path) -> list[VideoData]:
                     gloss=gloss["gloss"],
                     frame_start=video["frame_start"] - 1,  # wlasl is 1-indexed
                     frame_end=video["frame_end"] - 1,
+                    split=video["split"],
                 )
             )
     return video_data

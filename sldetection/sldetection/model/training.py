@@ -10,17 +10,16 @@ import numpy as np
 import torch
 from dotenv import load_dotenv
 from sklearn.metrics import ConfusionMatrixDisplay, classification_report
-from sldetection.model.baseline import BaselineTransformer
+from torch import nn
+from torch.utils.data import DataLoader
+
 from sldetection.model.spoter import SPOTER
 from sldetection.model.utils import select_device
 from sldetection.preprocessing.dataset import (
     SignLanguageDataset,
-    SpoterWlaslDataset,
     padded_collate,
     parse_wlasl_map,
 )
-from torch import nn
-from torch.utils.data import DataLoader, random_split
 
 load_dotenv()
 
@@ -198,35 +197,43 @@ def main():
 
     wlasl_ground_truth = parse_wlasl_map(LABEL_DATA_PATH)
 
-    dataset = SignLanguageDataset(
+    train = SignLanguageDataset(
         [
             Path(DATA_PATH, "pose"),
             Path(DATA_PATH, "hand"),
         ],
         wlasl_ground_truth,
+        split=["train", "val"],
     )
 
-    if len(dataset) == 0:
+    test = SignLanguageDataset(
+        [
+            Path(DATA_PATH, "pose"),
+            Path(DATA_PATH, "hand"),
+        ],
+        wlasl_ground_truth,
+        split="test",
+    )
+
+    if len(train) == 0:
         raise ValueError("Your dataset is empty, there is nothing to learn from it.")
 
     logging.info(f"Selected dataset: {DATA_PATH.parts[-1]}")
 
-    train, test = random_split(
-        dataset, [0.8, 0.2], generator=torch.Generator().manual_seed(42)
-    )
-
     # model = BaselineTransformer(dataset[0][0].shape[1], len(dataset.classes))
 
-    model = SPOTER(len(dataset.classes), dataset[0][0].shape[1])
+    model = SPOTER(len(train.classes), train[0][0].shape[1])
     args.batch_size = 1  # spoter in its current form only supports batch size 1
 
+    logging.info(f"Train data count: {len(train)}")
+    logging.info(f"Test data count: {len(test)}")
     logging.info(
         f"Starting training... (Epochs: {args.epochs}, Batch-Size: {args.batch_size}, Learning-Rate: {args.learning_rate})"
     )
 
     train_loop(model, train, test, args.epochs, args.batch_size, args.learning_rate)
 
-    save_model_checkpoint(model, dataset.classes)
+    save_model_checkpoint(model, train.classes)
 
     logging.info("Starting evaluation...")
     eval_model(model, test)
