@@ -16,8 +16,7 @@ Recommended Tools:
 #### Install python dependencies with poetry in the sldetection and server subdirectories
 
 ```bash
-# run in sldetection and server subdirectories
-poetry install
+task install
 ```
 
 #### Download other requirements (mediapipe models)

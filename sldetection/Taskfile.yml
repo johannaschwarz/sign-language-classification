@@ -20,3 +20,8 @@ tasks:
     desc: "Runs inference on a video"
     cmds:
       - poetry run python -m sldetection.model.inference {{.CLI_ARGS}}
+
+  install:
+    desc: "Install the project"
+    cmds:
+      - poetry install
