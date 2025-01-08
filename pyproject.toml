@@ -1,5 +1,5 @@
 [tool.pylint.'MESSAGES CONTROL']
-disable = "logging-fstring-interpolation"
+disable = "logging-fstring-interpolation,logging-not-lazy"
 
 [tool.pylint.MAIN]
 extension-pkg-allow-list = "cv2"
