@@ -10,9 +10,6 @@ import numpy as np
 import torch
 from dotenv import load_dotenv
 from sklearn.metrics import ConfusionMatrixDisplay, classification_report
-from torch import nn
-from torch.utils.data import DataLoader
-
 from sldetection.model.spoter import SPOTER
 from sldetection.model.utils import select_device
 from sldetection.preprocessing.dataset import (
@@ -20,6 +17,8 @@ from sldetection.preprocessing.dataset import (
     padded_collate,
     parse_wlasl_map,
 )
+from torch import nn
+from torch.utils.data import DataLoader
 
 load_dotenv()
 
@@ -236,7 +235,7 @@ def main():
     save_model_checkpoint(model, train.classes)
 
     logging.info("Starting evaluation...")
-    eval_model(model, test)
+    eval_model(model, test, batch_size=args.batch_size)
 
 
 if __name__ == "__main__":

@@ -60,6 +60,7 @@ class SPOTER(nn.Module):
 
     def __init__(self, num_classes, hidden_dim=55):
         super().__init__()
+        self.in_features = hidden_dim
 
         self.row_embed = nn.Parameter(torch.rand(50, hidden_dim))
         self.pos = nn.Parameter(
