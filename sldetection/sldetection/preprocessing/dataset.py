@@ -197,7 +197,8 @@ class SignLanguageDataset(Dataset):
         # map coordinate value range from 0 - 1 to -0.5 - 0.5
         features = features - 0.5
 
-        return features, self.classes.index(target)
+        # target to tensor transformation is needed for spoter
+        return features, torch.tensor([self.classes.index(target)])
 
 
 def padded_collate(batch: Any) -> tuple[torch.Tensor, torch.Tensor]:

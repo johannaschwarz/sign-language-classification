@@ -10,15 +10,18 @@ import numpy as np
 import torch
 from dotenv import load_dotenv
 from sklearn.metrics import ConfusionMatrixDisplay, classification_report
+from torch import nn
+from torch.utils.data import DataLoader, random_split
+
 from sldetection.model.baseline import BaselineTransformer
+from sldetection.model.spoter import SPOTER
 from sldetection.model.utils import select_device
 from sldetection.preprocessing.dataset import (
     SignLanguageDataset,
+    SpoterWlaslDataset,
     padded_collate,
     parse_wlasl_map,
 )
-from torch import nn
-from torch.utils.data import DataLoader, random_split
 
 load_dotenv()
 
@@ -98,7 +101,7 @@ def train_loop(
 
     losses = []
     for epoch in range(1, epochs + 1):
-        if epoch % 50 == 0:
+        if epoch % 5 == 0:
             eval_model(model, test_dataset, show_confusion_matrix=False)
             model.train()
 
@@ -202,7 +205,11 @@ def main():
         dataset, [0.8, 0.2], generator=torch.Generator().manual_seed(42)
     )
 
-    model = BaselineTransformer(dataset[0][0].shape[1], len(dataset.classes))
+    # model = BaselineTransformer(dataset[0][0].shape[1], len(dataset.classes))
+
+    model = SPOTER(len(dataset.classes), dataset[0][0].shape[1])
+    args.batch_size = 1  # spoter in its current form only supports batch size 1
+
     logging.info(
         f"Starting training... (Epochs: {args.epochs}, Batch-Size: {args.batch_size}, Learning-Rate: {args.learning_rate})"
     )
