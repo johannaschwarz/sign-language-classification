@@ -136,22 +136,28 @@ def eval_model(
     model.to(device)
     model.eval()
 
-    data_loader = torch.utils.data.DataLoader(
-        dataset, batch_size=len(dataset), shuffle=False, collate_fn=padded_collate
+    data_loader = DataLoader(
+        dataset, batch_size=64, shuffle=False, collate_fn=padded_collate
     )
 
-    features, target = next(iter(data_loader))
-    features = features.to(device)
-    target_classes = target.cpu().numpy()
+    all_targets = []
+    all_predictions = []
 
-    output = model(features).detach().cpu().numpy()
+    with torch.no_grad():
+        for features, target in data_loader:
+            features = features.to(device).float()
+            target = target.to(device)
 
-    predicted = np.argmax(output, axis=1)
+            output = model(features).cpu().numpy()
+            predicted = np.argmax(output, axis=1)
 
-    logging.info(classification_report(target_classes, predicted))
+            all_targets.extend(target.cpu().numpy())
+            all_predictions.extend(predicted)
+
+    logging.info(classification_report(all_targets, all_predictions))
 
     if show_confusion_matrix:
-        ConfusionMatrixDisplay.from_predictions(target_classes, predicted)
+        ConfusionMatrixDisplay.from_predictions(all_targets, all_predictions)
         plt.show()
 
 
