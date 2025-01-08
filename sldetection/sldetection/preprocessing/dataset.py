@@ -166,7 +166,12 @@ class SignLanguageDataset(Dataset):
             features_per_type.append(
                 np.load(f"{feature_path}/{video_data.video_id}.npy")
             )
+            # drop irrelvant pose features
+            if feature_path.parts[-1] == "pose":
+                features_per_type[-1] = features_per_type[-1][:, 11:23, :]
 
+            # replace -1 values with 0
+            features_per_type[-1][features_per_type[-1] == -1] = 0
         features = self.landmarks_to_features(features_per_type)
 
         start_frame = 0 if video_data.frame_start < 0 else video_data.frame_start
