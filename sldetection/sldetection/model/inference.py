@@ -54,12 +54,12 @@ class Inferrer:
 
         self.classes = model_params["classes"]
 
-    def inference_on_video(self, video_path: Path) -> tuple[str, float]:
+    def inference_on_video(self, video_path: Path) -> list[tuple[str, float]]:
         """
         Perform inference on a given video file.
 
         :param video_path: Path to the video file.
-        :return: The result of the inference and the confidence of the model.
+        :return: The top five predictions and their respective probabilities.
         """
         pose_landmarks = extract_landmarks_from_video(self.pose_extractor, video_path)
         hand_landmarks = extract_landmarks_from_video(
@@ -74,9 +74,14 @@ class Inferrer:
 
         with torch.no_grad():
             output = self.model(features)
-            prediction = self.classes[output.argmax().item()]
 
-        return (prediction, torch.softmax(output, dim=1).max().item())
+        probabilities = torch.softmax(output, dim=1).squeeze(0).cpu().numpy()
+        top_5_indices = probabilities.argsort()[-5:][::-1]
+        top_5_predictions = [
+            (self.classes[i], round(float(probabilities[i]), 3)) for i in top_5_indices
+        ]
+
+        return top_5_predictions
 
 
 def main():
