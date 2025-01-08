@@ -10,9 +10,6 @@ import numpy as np
 import torch
 from dotenv import load_dotenv
 from sklearn.metrics import ConfusionMatrixDisplay, classification_report
-from torch import nn
-from torch.utils.data import DataLoader, random_split
-
 from sldetection.model.baseline import BaselineTransformer
 from sldetection.model.spoter import SPOTER
 from sldetection.model.utils import select_device
@@ -22,6 +19,8 @@ from sldetection.preprocessing.dataset import (
     padded_collate,
     parse_wlasl_map,
 )
+from torch import nn
+from torch.utils.data import DataLoader, random_split
 
 load_dotenv()
 
@@ -101,8 +100,10 @@ def train_loop(
 
     losses = []
     for epoch in range(1, epochs + 1):
-        if epoch % 5 == 0:
-            eval_model(model, test_dataset, show_confusion_matrix=False)
+        if epoch % 25 == 0:
+            eval_model(
+                model, test_dataset, show_confusion_matrix=False, batch_size=batch_size
+            )
             model.train()
 
         for features, target in data_loader:
@@ -122,7 +123,10 @@ def train_loop(
 
 
 def eval_model(
-    model: nn.Module, dataset: SignLanguageDataset, show_confusion_matrix: bool = True
+    model: nn.Module,
+    dataset: SignLanguageDataset,
+    show_confusion_matrix: bool = True,
+    batch_size: int = 64,
 ) -> None:
     """
     Evaluate the given model on the given dataset.
@@ -137,7 +141,7 @@ def eval_model(
     model.eval()
 
     data_loader = DataLoader(
-        dataset, batch_size=64, shuffle=False, collate_fn=padded_collate
+        dataset, batch_size=batch_size, shuffle=False, collate_fn=padded_collate
     )
 
     all_targets = []
