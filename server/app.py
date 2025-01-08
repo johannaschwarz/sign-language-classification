@@ -18,7 +18,7 @@ inferrer = Inferrer()
 @post("/infer")
 async def handle_file_upload(
     data: Annotated[UploadFile, Body(media_type=RequestEncodingType.MULTI_PART)],
-) -> dict:
+) -> dict[str, list[tuple[str, float]]]:
     """
     Upload a file to infer sign language from.
     authors: Johanna Schwarz, Niklas Rousset
@@ -30,9 +30,9 @@ async def handle_file_upload(
     with tempfile.NamedTemporaryFile() as temp:
         temp.write(await data.read())
         temp.flush()
-        gloss, confidence = inferrer.inference_on_video(Path(temp.name))
+        top_five = inferrer.inference_on_video(Path(temp.name))
 
-    return {"gloss": gloss, "confidence": round(confidence * 100, 2)}
+    return {"top_five": top_five}
 
 
 app = Litestar(
