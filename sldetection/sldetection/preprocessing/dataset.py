@@ -194,7 +194,7 @@ class SignLanguageDataset(Dataset):
             features.shape[0], -1
         )
 
-        # map value range from 0 - 1 to -0.5 - 0.5 for valid image coords
+        # map coordinate value range from 0 - 1 to -0.5 - 0.5
         features = features - 0.5
 
         return features, self.classes.index(target)
