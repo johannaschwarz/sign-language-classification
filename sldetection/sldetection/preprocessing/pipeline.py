@@ -125,6 +125,7 @@ def main():
     available_extractors = {
         "pose": PoseExtractor(str(POSE_EXTRACTOR_MODEL)),
         "hand": HandLandmarkExtractor(str(HAND_LANDMARK_EXTRACTOR_MODEL)),
+        # "holistic": HolisticLandmarkExtractor(),
     }
 
     if len(sys.argv) < 2:

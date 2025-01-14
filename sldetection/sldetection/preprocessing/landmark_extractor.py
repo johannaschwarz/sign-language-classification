@@ -4,12 +4,14 @@ import cv2
 import mediapipe as mp
 import numpy as np
 from mediapipe.tasks.python import BaseOptions
+from mediapipe.tasks.python.components.containers.landmark import NormalizedLandmark
 from mediapipe.tasks.python.vision import RunningMode
 from mediapipe.tasks.python.vision.hand_landmarker import (
     HandLandmarker,
     HandLandmarkerOptions,
     HandLandmarkerResult,
 )
+from mediapipe.tasks.python.vision.holistic_landmarker import HolisticLandmarkerResult
 from mediapipe.tasks.python.vision.pose_landmarker import (
     PoseLandmarker,
     PoseLandmarkerOptions,
@@ -18,6 +20,7 @@ from mediapipe.tasks.python.vision.pose_landmarker import (
 
 from sldetection.preprocessing.mediapipe_helpers import (
     draw_hand_landmarks_on_image,
+    draw_holistic_landmarks_on_image,
     draw_pose_landmarks_on_image,
 )
 
@@ -274,3 +277,124 @@ class HandLandmarkExtractor(LandmarkExtractor):
         :returns: cv2 frame with landmarks
         """
         return draw_hand_landmarks_on_image(frame, result)
+
+
+class HolisticLandmarkExtractor(LandmarkExtractor):
+    """
+    Extracts holistic landmarks from a video
+
+    :author: Johanna Schwarz
+    """
+
+    _NUMBER_OF_POSE_LANDMARKS = 33
+    _NUMBER_OF_HAND_LANDMARKS = 21
+
+    def _create_landmarker(self):
+        """
+        :returns: The mediapipe pose landmark detector
+        """
+        return mp.solutions.holistic
+
+    def _extract_landmarks(self, frames: list[np.ndarray], fps: int) -> list:
+        """
+        Extracts landmarks from a list of frames
+
+        :param frames: list of cv2 frames
+        :param fps: frames per second of the video
+        :returns: list of mediapipe landmark results
+        """
+        landmarker = self._create_landmarker()
+
+        frame_timestamp_ms = 0
+        landmark_results = []
+
+        with landmarker.Holistic(static_image_mode=False) as landmarker:
+            for frame in frames:
+                landmarker_result = landmarker.process(frame)
+
+                landmark_results.append(landmarker_result)
+
+                frame_timestamp_ms += 1000 / fps
+
+        return landmark_results
+
+    def _landmarks_to_features(self, landmarks: list[NormalizedLandmark]) -> np.ndarray:
+        """
+        Converts a list of mediapipe landmark to features
+
+        :param landmark: mediapipe landmark
+        :returns: np.ndarray of features
+        """
+        return np.array(
+            list(
+                map(
+                    lambda landmark: (
+                        (
+                            landmark.x,
+                            landmark.y,
+                            landmark.z,
+                        )
+                    ),
+                    landmarks,
+                )
+            )
+        )
+
+    def mediapipe_to_features(
+        self, landmark_results: list[HolisticLandmarkerResult]
+    ) -> np.ndarray:
+        """
+        Converts mediapipe holistic landmarks to features.
+        The Normalized Hand and Pose Landmarks are used for the output.
+
+        :param landmarks: list of mediapipe landmark results
+        :returns: np.ndarray of features
+        """
+
+        temporal_features = []
+        for landmark_result in landmark_results:
+            features = (
+                np.zeros(
+                    (
+                        self._NUMBER_OF_POSE_LANDMARKS
+                        + self._NUMBER_OF_HAND_LANDMARKS
+                        + self._NUMBER_OF_HAND_LANDMARKS,
+                        3,
+                    )
+                )
+                - 1
+            )
+
+            if landmark_result.pose_landmarks:
+                features[: self._NUMBER_OF_POSE_LANDMARKS] = (
+                    self._landmarks_to_features(landmark_result.pose_landmarks)
+                )
+
+            if landmark_result.left_hand_landmarks:
+                features[
+                    self._NUMBER_OF_POSE_LANDMARKS : self._NUMBER_OF_POSE_LANDMARKS
+                    + self._NUMBER_OF_HAND_LANDMARKS
+                ] = self._landmarks_to_features(landmark_result.left_hand_landmarks)
+
+            if landmark_result.right_hand_landmarks:
+                features[
+                    self._NUMBER_OF_POSE_LANDMARKS
+                    + self._NUMBER_OF_HAND_LANDMARKS : self._NUMBER_OF_POSE_LANDMARKS
+                    + self._NUMBER_OF_HAND_LANDMARKS * 2
+                ] = self._landmarks_to_features(landmark_result.right_hand_landmarks)
+
+            temporal_features.append(features)
+
+        return np.array(temporal_features)
+
+    def _draw_landmarks_on_image(
+        self, frame: np.ndarray, result: HolisticLandmarkerResult
+    ):
+        """
+        Draws holistic landmarks on an image
+
+        :param frame: cv2 frame
+        :param result: mediapipe landmark result
+        :returns: cv2 frame with landmarks
+        """
+        return draw_holistic_landmarks_on_image(frame, result)
