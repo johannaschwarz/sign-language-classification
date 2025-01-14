@@ -4,7 +4,7 @@ tasks:
   run:
     desc: "Run the server"
     cmds:
-      - poetry run litestar run {{.CLI_ARGS}}
+      - LITESTAR_APP=server.app:app poetry run litestar run {{.CLI_ARGS}}
   install:
     desc: "Install the server dependencies"
     cmds:
