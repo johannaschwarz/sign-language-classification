@@ -27,6 +27,22 @@ def extract_frames_from_video(video_path: Path) -> tuple[list[np.ndarray], float
     return frames, fps
 
 
+def extract_frames_from_image_folder(image_folder_path: Path) -> list[np.ndarray]:
+    """
+    Extracts frames from an image folder
+
+    :param image_folder_path: path to the image folder
+    :returns: list of frames
+
+    :author: Johanna Schwarz
+    """
+    frames = []
+    for image_path in sorted(image_folder_path.glob("*.jpg")):
+        frame = cv2.imread(str(image_path))
+        frames.append(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+    return frames
+
+
 def get_videos_from_label_data(label_data_path: Path) -> list[str]:
     """
     Get the file names of videos that are part of the dataset described in the given label data file. (WLASL format)
@@ -39,6 +55,6 @@ def get_videos_from_label_data(label_data_path: Path) -> list[str]:
     videos = []
     for gloss in data:
         for instance in gloss["instances"]:
-            videos.append(f"{instance['video_id']}.mp4")
+            videos.append(f"{instance['video_id']}")
 
     return videos

@@ -4,6 +4,10 @@ import numpy as np
 from mediapipe import solutions
 from mediapipe.framework.formats import landmark_pb2
 
+mp_drawing = mp.solutions.drawing_utils
+mp_drawing_styles = mp.solutions.drawing_styles
+mp_holistic = mp.solutions.holistic
+
 MARGIN = 10  # pixels
 FONT_SIZE = 1
 FONT_THICKNESS = 1
@@ -141,5 +145,44 @@ def draw_hand_landmarks_on_image(frame, result):
             FONT_THICKNESS,
             cv2.LINE_AA,
         )
+
+    return annotated_image
+
+
+def draw_holistic_landmarks_on_image(rgb_image, detection_result):
+    """
+    Draw the holistic landmarks (face, pose, and hands) on the RGB image.
+
+    :param rgb_image: The RGB image.
+    :param detection_result: The holistic detection result.
+    :return: The annotated image.
+
+    :author: Johanna Schwarz
+    """
+    annotated_image = np.copy(rgb_image)
+
+    # Draw pose landmarks
+    mp_drawing.draw_landmarks(
+        annotated_image,
+        detection_result.pose_landmarks,
+        mp_holistic.POSE_CONNECTIONS,
+        landmark_drawing_spec=mp_drawing_styles.get_default_pose_landmarks_style(),
+    )
+
+    # Draw hand landmarks
+    mp_drawing.draw_landmarks(
+        annotated_image,
+        detection_result.left_hand_landmarks,
+        solutions.hands.HAND_CONNECTIONS,
+        landmark_drawing_spec=mp_drawing_styles.get_default_hand_landmarks_style(),
+        connection_drawing_spec=mp_drawing_styles.get_default_hand_connections_style(),
+    )
+    mp_drawing.draw_landmarks(
+        annotated_image,
+        detection_result.right_hand_landmarks,
+        solutions.hands.HAND_CONNECTIONS,
+        landmark_drawing_spec=mp_drawing_styles.get_default_hand_landmarks_style(),
+        connection_drawing_spec=mp_drawing_styles.get_default_hand_connections_style(),
+    )
 
     return annotated_image

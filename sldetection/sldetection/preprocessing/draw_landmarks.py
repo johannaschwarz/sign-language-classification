@@ -4,15 +4,21 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
+
 from sldetection.preprocessing.landmark_extractor import (
     HandLandmarkExtractor,
+    HolisticLandmarkExtractor,
     PoseExtractor,
 )
 from sldetection.preprocessing.pipeline import (
+    DEFAULT_FPS,
     HAND_LANDMARK_EXTRACTOR_MODEL,
     POSE_EXTRACTOR_MODEL,
 )
-from sldetection.preprocessing.utils import extract_frames_from_video
+from sldetection.preprocessing.utils import (
+    extract_frames_from_image_folder,
+    extract_frames_from_video,
+)
 
 
 def main():
@@ -36,6 +42,7 @@ def main():
     available_extractors = {
         "pose": PoseExtractor(str(POSE_EXTRACTOR_MODEL)),
         "hand": HandLandmarkExtractor(str(HAND_LANDMARK_EXTRACTOR_MODEL)),
+        "holistic": HolisticLandmarkExtractor(),
     }
 
     parser = argparse.ArgumentParser()
@@ -43,9 +50,9 @@ def main():
         "-e",
         "--extractors",
         nargs="+",
-        required=True,
         help="Specify the type of landmarks to extract (Available: all, pose, hand)",
         choices=list(available_extractors.keys()) + ["all"],
+        default=["all"],
     )
     parser.add_argument(
         "-f",
@@ -64,8 +71,8 @@ def main():
         extractors[passed_extractor] = available_extractors[passed_extractor]
 
     file_path = os.path.join(DATA_PATH, args.file)
-    if not os.path.isfile(file_path):
-        logging.error(f"Video file {file_path} does not exist")
+    if not os.path.exists(file_path):
+        logging.error(f"Path {file_path} does not exist")
         return
 
     Path(OUTPUT_PATH).mkdir(parents=True, exist_ok=True)
@@ -75,13 +82,17 @@ def main():
     video_filename = os.path.splitext(os.path.basename(file_path))[0]
 
     for extractor_name, extractor in extractors.items():
-        frames, fps = extract_frames_from_video(Path(file_path))
+        frames = []
+        fps = DEFAULT_FPS
+
+        if Path(file_path).suffix == ".mp4":
+            frames, fps = extract_frames_from_video(Path(file_path))
+        elif Path(file_path).is_dir():
+            frames = extract_frames_from_image_folder(Path(file_path))
+
         output_path = os.path.join(
             OUTPUT_PATH, f"{video_filename}_{extractor_name}.mp4"
         )
-        if os.path.exists(output_path):
-            logging.info(f"Output file {output_path} already exists, skipping")
-            continue
 
         extractor.create_output_video_with_landmarks(
             frames,

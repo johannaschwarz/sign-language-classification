@@ -13,12 +13,15 @@ from sldetection.preprocessing.landmark_extractor import (
     PoseExtractor,
 )
 from sldetection.preprocessing.utils import (
+    extract_frames_from_image_folder,
     extract_frames_from_video,
     get_videos_from_label_data,
 )
 
 POSE_EXTRACTOR_MODEL = Path("../models/mediapipe/pose_landmarker_heavy.task")
 HAND_LANDMARK_EXTRACTOR_MODEL = Path("../models/mediapipe/hand_landmarker.task")
+
+DEFAULT_FPS = 60
 
 
 def extract_landmarks_from_video(
@@ -33,10 +36,18 @@ def extract_landmarks_from_video(
 
     :authors: Johanna Schwarz, Niklas Rousset
     """
-    if not video_path.exists():
+    fps = DEFAULT_FPS
+    frames = []
+
+    if video_path.with_suffix(".mp4").exists():
+        # WLASL dataset videos are in mp4 format
+        frames, fps = extract_frames_from_video(video_path)
+    elif video_path.is_dir():
+        # AVASAG dataset videos are in image folders
+        frames = extract_frames_from_image_folder(video_path)
+    else:
         raise FileNotFoundError(f"Video file not found: {video_path}")
 
-    frames, fps = extract_frames_from_video(video_path)
     return extractor.extract_landmarks_from_video(frames, fps)
 
 
@@ -114,6 +125,7 @@ def main():
     available_extractors = {
         "pose": PoseExtractor(str(POSE_EXTRACTOR_MODEL)),
         "hand": HandLandmarkExtractor(str(HAND_LANDMARK_EXTRACTOR_MODEL)),
+        # "holistic": HolisticLandmarkExtractor(),
     }
 
     if len(sys.argv) < 2:
