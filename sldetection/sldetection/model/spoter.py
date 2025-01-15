@@ -58,7 +58,7 @@ class SPOTER(nn.Module):
     of skeletal data.
     """
 
-    def __init__(self, num_classes, hidden_dim=55):
+    def __init__(self, num_classes, hidden_dim=55, num_heads=8):
         super().__init__()
         self.in_features = hidden_dim
 
@@ -69,7 +69,7 @@ class SPOTER(nn.Module):
             .unsqueeze(0)
         )
         self.class_query = nn.Parameter(torch.rand(1, hidden_dim))
-        self.transformer = nn.Transformer(hidden_dim, 9, 6, 6)
+        self.transformer = nn.Transformer(hidden_dim, num_heads, 6, 6)
         self.linear_class = nn.Linear(hidden_dim, num_classes)
 
         # Deactivate the initial attention decoder mechanism
