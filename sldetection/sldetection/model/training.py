@@ -10,15 +10,16 @@ import numpy as np
 import torch
 from dotenv import load_dotenv
 from sklearn.metrics import ConfusionMatrixDisplay, classification_report
-from sldetection.model.spoter import SPOTER
+from torch import nn
+from torch.utils.data import DataLoader
+
+from sldetection.model.spoter_model_adapted import SPOTER_NoPE_batchFirst
 from sldetection.model.utils import select_device
 from sldetection.preprocessing.dataset import (
     SignLanguageDataset,
     padded_collate,
     parse_wlasl_map,
 )
-from torch import nn
-from torch.utils.data import DataLoader
 
 load_dotenv()
 
@@ -88,8 +89,9 @@ def train_loop(
     model.to(device)
     model.train()
 
+    # NOTE: shuffle=True is very important here, otherwise the model will not learn!
     data_loader = DataLoader(
-        train_dataset, batch_size=batch_size, shuffle=False, collate_fn=padded_collate
+        train_dataset, batch_size=batch_size, shuffle=True, collate_fn=padded_collate
     )
 
     # optimizer = torch.optim.Adam(model.parameters(), lr=lr)
@@ -98,9 +100,13 @@ def train_loop(
 
     losses = []
     for epoch in range(1, epochs + 1):
-        if epoch % 25 == 0:
+        if epoch % 5 == 0:
             eval_model(
-                model, test_dataset, show_confusion_matrix=False, batch_size=batch_size
+                model,
+                test_dataset,
+                show_confusion_matrix=False,
+                batch_size=batch_size,
+                only_accuracy=True,
             )
             model.train()
 
@@ -125,6 +131,7 @@ def eval_model(
     dataset: SignLanguageDataset,
     show_confusion_matrix: bool = True,
     batch_size: int = 64,
+    only_accuracy: bool = False,
 ) -> None:
     """
     Evaluate the given model on the given dataset.
@@ -156,11 +163,23 @@ def eval_model(
             all_targets.extend(target.cpu().numpy())
             all_predictions.extend(predicted)
 
-    logging.info("\n" + classification_report(all_targets, all_predictions))
+    if only_accuracy:
+        logging.info(
+            f"Accuracy: {classification_report(all_targets, all_predictions,output_dict=True, zero_division=0.0)['accuracy']}"
+        )
+    else:
+        logging.info(
+            "\n"
+            + classification_report(all_targets, all_predictions, zero_division=0.0)
+        )
 
     if show_confusion_matrix:
-        ConfusionMatrixDisplay.from_predictions(all_targets, all_predictions)
+        fig, ax = plt.subplots(figsize=(30, 30))
+        ConfusionMatrixDisplay.from_predictions(all_targets, all_predictions, ax=ax)
         plt.show()
+
+        # # store confusion matrix plot in model directory
+        # plt.savefig("confusion_matrix.png", dpi=100, bbox_inches="tight", pad_inches=0)
 
 
 def main():
@@ -175,7 +194,7 @@ def main():
         "-e",
         "--epochs",
         type=int,
-        default=350,
+        default=100,
         help="Number of epochs to train the model",
     )
     parser.add_argument(
@@ -196,13 +215,13 @@ def main():
 
     wlasl_ground_truth = parse_wlasl_map(LABEL_DATA_PATH)
 
-    train = SignLanguageDataset(
+    train = data = SignLanguageDataset(
         [
             Path(DATA_PATH, "pose"),
             Path(DATA_PATH, "hand"),
         ],
         wlasl_ground_truth,
-        split=["train", "val"],
+        split=["train", "test"],
     )
 
     test = SignLanguageDataset(
@@ -211,7 +230,7 @@ def main():
             Path(DATA_PATH, "hand"),
         ],
         wlasl_ground_truth,
-        split="test",
+        split="val",
     )
 
     if len(train) == 0:
@@ -220,8 +239,8 @@ def main():
     logging.info(f"Selected dataset: {DATA_PATH.parts[-1]}")
 
     # model = BaselineTransformer(dataset[0][0].shape[1], len(dataset.classes))
-
-    model = SPOTER(len(train.classes), train[0][0].shape[1])
+    # model = SPOTER(len(data.classes), train[0][0].shape[1])
+    model = SPOTER_NoPE_batchFirst(len(data.classes), train[0][0].shape[1], 8)
     args.batch_size = 1  # spoter in its current form only supports batch size 1
 
     logging.info(f"Train data count: {len(train)}")
@@ -232,7 +251,7 @@ def main():
 
     train_loop(model, train, test, args.epochs, args.batch_size, args.learning_rate)
 
-    save_model_checkpoint(model, train.classes)
+    save_model_checkpoint(model, data.classes)
 
     logging.info("Starting evaluation...")
     eval_model(model, test, batch_size=args.batch_size)
