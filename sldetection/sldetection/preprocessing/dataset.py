@@ -5,7 +5,6 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-import pandas as pd
 import torch
 from torch.nn.utils.rnn import pad_sequence
 from torch.utils.data import Dataset
@@ -134,7 +133,9 @@ class SignLanguageDataset(Dataset):
             )
             # drop irrelvant pose features
             if feature_path.parts[-1] == "pose":
-                features_per_type[-1] = features_per_type[-1][:, 11:23, :]
+                features_per_type[-1] = features_per_type[-1][
+                    :, [11, 12, 13, 14, 15, 16], :
+                ]
 
             # replace -1 values with 0
             features_per_type[-1][features_per_type[-1] == -1] = 0
