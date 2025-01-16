@@ -42,7 +42,7 @@ def save_model_checkpoint(model: nn.Module, classes: list[str]) -> None:
     """
     Saves a model and associated data into the checkpoints directory.
 
-    :author: Niklas Rousset
+    :author: Niklas Rousset, Johanna Schwarz
     """
     MODEL_CHECKPOINTS.mkdir(parents=True, exist_ok=True)
     base = (
@@ -58,6 +58,7 @@ def save_model_checkpoint(model: nn.Module, classes: list[str]) -> None:
         json.dump(
             {
                 "num_features": model.in_features,
+                "num_heads": model.num_heads,
                 "num_classes": len(classes),
                 "model_path": str(Path(*base.parts[1:]) / "parameters.pth"),
                 "classes": classes,

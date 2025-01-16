@@ -76,6 +76,8 @@ class SPOTER_NoPE_batchFirst(nn.Module):
 
     def __init__(self, num_classes, hidden_dim=55, n_heads=9):
         super().__init__()
+        self.in_features = hidden_dim
+        self.num_heads = n_heads
         # self.output_pos_encoding = PositionalEncodingSinCos(hidden_dim, 0.0)
 
         # self.row_embed = nn.Parameter(torch.rand(50, hidden_dim))
@@ -86,7 +88,6 @@ class SPOTER_NoPE_batchFirst(nn.Module):
         #     torch.cat([self.row_embed[0].unsqueeze(0).repeat(1, 1, 1)], dim=-1).flatten(0, 1).unsqueeze(0))
         self.class_query = nn.Parameter(torch.rand(1, hidden_dim))
 
-        print(">> INI CLASS QUERY: ", self.class_query)
         self.transformer = nn.Transformer(hidden_dim, n_heads, 6, 6, batch_first=True)
         self.linear_class = nn.Linear(hidden_dim, num_classes)
 
