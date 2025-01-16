@@ -108,6 +108,9 @@ class SignLanguageDataset(Dataset):
 
         features = []
         for i, landmarks in enumerate(landmarks_per_type):
+            # replace -1 values with 0
+            landmarks = np.where(landmarks == -1, 0, landmarks)
+
             if feature_types[i] == "pose":
                 # drop irrelvant pose features
                 features.append(landmarks[:, [11, 12, 13, 14, 15, 16], :])
