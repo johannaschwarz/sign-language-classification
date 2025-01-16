@@ -89,29 +89,48 @@ class SignLanguageDataset(Dataset):
         return list(set(video.gloss for video in self._videos))
 
     @staticmethod
-    def landmarks_to_features(landmarks: list[np.ndarray]) -> torch.Tensor:
+    def landmarks_to_features(
+        landmarks_per_type: list[np.ndarray], feature_types: list[str]
+    ) -> torch.Tensor:
         """
         Convert landmarks to features
 
-        :param landmarks: List of landmarks
+        :param landmarks: List of landmarks, with an array for each type of landmark
         :return: Features
 
         :author: Niklas Rousset
         """
-        frames = len(landmarks[0])
-        if not all(f.shape[0] == frames for f in landmarks):
+        frames = len(landmarks_per_type[0])
+        if not all(f.shape[0] == frames for f in landmarks_per_type):
             raise ValueError(
                 "All feature vectors must have the same length / number of frames"
             )
 
-        landmarks = [torch.from_numpy(l) for l in landmarks]
+        features = []
+        for i, landmarks in enumerate(landmarks_per_type):
+            if feature_types[i] == "pose":
+                # drop irrelvant pose features
+                features.append(landmarks[:, [11, 12, 13, 14, 15, 16], :])
+            else:
+                features.append(landmarks)
 
-        features = torch.cat(landmarks, dim=1)
+        features = [torch.from_numpy(l) for l in features]
+
+        features = torch.cat(features, dim=1)
         features = features.to(torch.float32)
 
         features = features.reshape(
             features.shape[0], features.shape[1] * features.shape[2]
         )
+
+        # drop Z coordinate
+        features = features.view(features.shape[0], -1, 3)[:, :, :2].reshape(
+            features.shape[0], -1
+        )
+
+        # map coordinate value range from 0 - 1 to -0.5 - 0.5
+        features = features - 0.5
+
         return features
 
     def __getitem__(self, idx) -> tuple[torch.Tensor, int]:
@@ -126,20 +145,13 @@ class SignLanguageDataset(Dataset):
         """
         video_data = self._videos[idx]
 
-        features_per_type = []
-        for feature_path in self._feature_paths:
-            features_per_type.append(
-                np.load(f"{feature_path}/{video_data.video_id}.npy")
-            )
-            # drop irrelvant pose features
-            if feature_path.parts[-1] == "pose":
-                features_per_type[-1] = features_per_type[-1][
-                    :, [11, 12, 13, 14, 15, 16], :
-                ]
+        features_per_type = [
+            np.load(f"{feature_path}/{video_data.video_id}.npy")
+            for feature_path in self._feature_paths
+        ]
+        feature_types = [feature_path.parts[-1] for feature_path in self._feature_paths]
 
-            # replace -1 values with 0
-            features_per_type[-1][features_per_type[-1] == -1] = 0
-        features = self.landmarks_to_features(features_per_type)
+        features = self.landmarks_to_features(features_per_type, feature_types)
 
         start_frame = 0 if video_data.frame_start < 0 else video_data.frame_start
         end_frame = (
@@ -155,14 +167,6 @@ class SignLanguageDataset(Dataset):
             features = self.transform(features)
         if self.target_transform:
             target = self.target_transform(target)
-
-        # drop Z coordinate
-        features = features.view(features.shape[0], -1, 3)[:, :, :2].reshape(
-            features.shape[0], -1
-        )
-
-        # map coordinate value range from 0 - 1 to -0.5 - 0.5
-        features = features - 0.5
 
         # target to tensor transformation is needed for spoter
         return features, torch.tensor([self.classes.index(target)])

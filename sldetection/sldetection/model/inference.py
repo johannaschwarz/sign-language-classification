@@ -6,7 +6,9 @@ from pathlib import Path
 
 import torch
 from dotenv import load_dotenv
+
 from sldetection.model.baseline import BaselineTransformer
+from sldetection.model.spoter_model_adapted import SPOTER_NoPE_batchFirst
 from sldetection.model.utils import select_device
 from sldetection.preprocessing.dataset import SignLanguageDataset
 from sldetection.preprocessing.landmark_extractor import (
@@ -43,9 +45,16 @@ class Inferrer:
         with self.INFERENCE_MODEL_PATH.open("r") as f:
             model_params = json.load(f)
 
-        self.model = BaselineTransformer(
-            model_params["num_features"], model_params["num_classes"]
+        # self.model = BaselineTransformer(
+        #     model_params["num_features"], model_params["num_classes"]
+        # )
+
+        self.model = SPOTER_NoPE_batchFirst(
+            num_classes=model_params["num_classes"],
+            hidden_dim=model_params["num_features"],
+            n_heads=model_params["num_heads"],
         )
+
         self.model.load_state_dict(
             torch.load(Path("..", model_params["model_path"]), weights_only=True)
         )
@@ -67,7 +76,9 @@ class Inferrer:
         )
 
         features = (
-            SignLanguageDataset.landmarks_to_features([pose_landmarks, hand_landmarks])
+            SignLanguageDataset.landmarks_to_features(
+                [pose_landmarks, hand_landmarks], feature_types=["pose", "hand"]
+            )
             .unsqueeze(0)
             .to(self.device)
         )
