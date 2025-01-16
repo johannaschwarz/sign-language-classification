@@ -57,6 +57,7 @@ def save_model_checkpoint(model: nn.Module, classes: list[str]) -> None:
     with (base / "model.json").open("w") as f:
         json.dump(
             {
+                "model_class": model.__class__.__name__,
                 "num_features": model.in_features,
                 "num_heads": model.num_heads,
                 "num_classes": len(classes),

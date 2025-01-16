@@ -35,26 +35,31 @@ class Inferrer:
         """
         Initializes the Inferrer.
         """
+        with self.INFERENCE_MODEL_PATH.open("r") as f:
+            model_params = json.load(f)
+
+        match model_params["model_class"]:
+            case "BaselineTransformer":
+                self.model = BaselineTransformer(
+                    model_params["num_features"], model_params["num_classes"]
+                )
+            case "SPOTER_NoPE_batchFirst":
+                self.model = SPOTER_NoPE_batchFirst(
+                    num_classes=model_params["num_classes"],
+                    hidden_dim=model_params["num_features"],
+                    n_heads=model_params["num_heads"],
+                )
+            case _:
+                raise ValueError(
+                    f"Model class {model_params['model_class']} not supported"
+                )
+
         self.pose_extractor = PoseExtractor(POSE_EXTRACTOR_MODEL)
         self.hand_landmark_extractor = HandLandmarkExtractor(
             HAND_LANDMARK_EXTRACTOR_MODEL
         )
 
         self.device = select_device()
-
-        with self.INFERENCE_MODEL_PATH.open("r") as f:
-            model_params = json.load(f)
-
-        # self.model = BaselineTransformer(
-        #     model_params["num_features"], model_params["num_classes"]
-        # )
-
-        self.model = SPOTER_NoPE_batchFirst(
-            num_classes=model_params["num_classes"],
-            hidden_dim=model_params["num_features"],
-            n_heads=model_params["num_heads"],
-        )
-
         self.model.load_state_dict(
             torch.load(Path("..", model_params["model_path"]), weights_only=True)
         )
