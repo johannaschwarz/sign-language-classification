@@ -14,7 +14,6 @@ from torch import nn
 from torch.utils.data import DataLoader
 
 from sldetection.model.baseline import BaselineTransformer
-from sldetection.model.spoter_model_adapted import SPOTER_NoPE_batchFirst
 from sldetection.model.utils import select_device
 from sldetection.preprocessing.dataset import (
     SignLanguageDataset,
@@ -103,7 +102,7 @@ def train_loop(
 
     losses = []
     for epoch in range(1, epochs + 1):
-        if epoch % 5 == 0:
+        if (epoch - 1) % 5 == 0:
             eval_model(
                 model,
                 test_dataset,
