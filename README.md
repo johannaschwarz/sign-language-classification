@@ -13,7 +13,9 @@ Recommended Tools:
 
 ### Installing requirements
 
-#### Install python dependencies with poetry in the sldetection and server subdirectories
+#### Install python dependencies with poetry
+
+This command automatically installs the dependencies in the sldetection and server subdirectories
 
 ```bash
 task install
@@ -22,8 +24,7 @@ task install
 #### Download other requirements (mediapipe models)
 
 ```bash
-# run in root directory 
-task model:setup
+task setup
 ```
 
 ### Setup for preprocessing and training
@@ -44,6 +45,8 @@ These commands should be run in the root directory of the project.
 
 #### Run Server
 
+Note: There has to be a trained model located at `models/inference_model.json`.
+
 ```bash
 task server:run
 ```
@@ -58,11 +61,14 @@ task client:run
 
 #### Preprocessing
 
+Extract landmarks from videos:
+
 ```bash
 task model:preprocess -- pose hand
 ```
 
-##### Validate by drawing landmarks on video
+#### Test or validate the extraction by drawing landmarks on the video.
+The video file is expected to be stored in the `VIDEO_DATA_DIR`.
 
 ```bash
 task model:draw -- -e pose hand -f 66246.mp4
@@ -72,9 +78,16 @@ task model:draw -- -e pose hand -f 66246.mp4
 
 ```bash
 task model:train
+task model:train -- --help
 ```
 
+Models will be stored in `models/checkpoints`.
+If you want to use a model for inference, copy the `model.json` file from the respective checkpoint to `models/inference_model.json`
+
+
 #### Inference
+
+The video file is expected to be stored in the `VIDEO_DATA_DIR`.
 
 ```bash
 task model:inference -- 66246.mp4
