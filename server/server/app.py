@@ -28,7 +28,7 @@ async def handle_file_upload(
     if data.content_type != "video/mp4":
         return HTTPException(detail="Only mp4 files are accepted", status_code=400)
 
-    with tempfile.NamedTemporaryFile() as temp:
+    with tempfile.NamedTemporaryFile(suffix=".mp4") as temp:
         temp.write(await data.read())
         temp.flush()
         top_five = inferrer.inference_on_video(Path(temp.name))

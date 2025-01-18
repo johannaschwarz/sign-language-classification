@@ -45,9 +45,6 @@ def extract_landmarks_from_video(
     elif video_path.is_dir():
         # AVASAG dataset videos are in image folders
         frames = extract_frames_from_image_folder(video_path)
-    elif video_path.parts[1] == "tmp":
-        # Temporary video files for inference via server are in the tmp directory
-        frames, fps = extract_frames_from_video(video_path)
     else:
         raise FileNotFoundError(f"Video file not found: {video_path}")
 
