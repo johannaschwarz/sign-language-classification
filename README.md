@@ -29,7 +29,7 @@ task setup
 
 ### Setup for preprocessing and training
 
-Create a .env file in the **sldetection subdirectory** that contains information about where raw video data is stored and where the preprocessing steps should store extracted data.
+Create a .env file in the **root directory** that contains information about where raw video data is stored and where the preprocessing steps should store extracted data.
 
 ```bash
 VIDEO_DATA_DIR=#e.g. path to wlasl videos
