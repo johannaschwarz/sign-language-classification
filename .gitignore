@@ -3,7 +3,9 @@
 __pycache__
 
 # model files
-models
+models/*
+!models/best_wlasl
+!models/inference_model.json
 
 # environment
 *.env
