@@ -1,0 +1,9 @@
+# WLASL Dataset
+
+The WLASL Dataset can be found on [github](https://github.com/dxli94/WLASL).
+
+There you can download the videos and use them for preprocessing.
+
+## Using preprocessed data
+
+Alternitavly you can download videos already preprocessed by us to start training directly. These represent the WLASL100 Subset and can be found in the [megastore](https://megastore.rz.uni-augsburg.de/get/b6g4D0_5At/).
