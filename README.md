@@ -27,13 +27,17 @@ task install
 task setup
 ```
 
+### Data
+
+Check the [data directory](https://git.rz.uni-augsburg.de/hcm-git-course-iml/ws24-team-01/-/tree/main/data) for information on the datasets we used and how to use the data in the project.
+
 ### Setup for preprocessing and training
 
 Create a .env file in the **root directory** that contains information about where raw video data is stored and where the preprocessing steps should store extracted data.
 
 ```bash
-VIDEO_DATA_DIR=#e.g. path to wlasl videos
-LABEL_DATA=#e.g. path to wlasl JSON file
+VIDEO_DATA_DIR=#e.g. path to datset videos
+LABEL_DATA=#e.g. path to dataset JSON file
 EXTRACTION_OUTPUT_DIR=./data/preprocessed/wlasl
 ```
 
@@ -68,6 +72,7 @@ task model:preprocess -- pose hand
 ```
 
 #### Test or validate the extraction by drawing landmarks on the video.
+
 The video file is expected to be stored in the `VIDEO_DATA_DIR`.
 
 ```bash
@@ -83,7 +88,6 @@ task model:train -- --help
 
 Models will be stored in `models/checkpoints`.
 If you want to use a model for inference, copy the `model.json` file from the respective checkpoint to `models/inference_model.json`
-
 
 #### Inference
 
