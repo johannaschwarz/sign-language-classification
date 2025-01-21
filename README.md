@@ -45,7 +45,7 @@ These commands should be run in the root directory of the project.
 
 #### Run Server
 
-Note: There has to be a trained model located at `models/inference_model.json`.
+Note: There has to be a trained model located at `models/inference_model.json` as described (below)[https://git.rz.uni-augsburg.de/hcm-git-course-iml/ws24-team-01#training].
 
 ```bash
 task server:run
