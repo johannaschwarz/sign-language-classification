@@ -61,7 +61,11 @@ class Inferrer:
 
         self.device = select_device()
         self.model.load_state_dict(
-            torch.load(Path("..", model_params["model_path"]), weights_only=True)
+            torch.load(
+                Path("..", model_params["model_path"]),
+                weights_only=True,
+                map_location=self.device,
+            )
         )
         self.model.to(self.device)
         self.model.eval()
