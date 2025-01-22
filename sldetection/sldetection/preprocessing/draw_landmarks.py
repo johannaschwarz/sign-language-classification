@@ -99,7 +99,11 @@ def main():
             frames,
             fps,
             output_path,
-            keep_landmarks=SignLanguageDataset.KEEP_POSE_LANDMARKS,
+            keep_landmarks=(
+                SignLanguageDataset.KEEP_POSE_LANDMARKS
+                if extractor_name == "pose"
+                else None
+            ),
         )
         logging.info(f"Landmarks drawn by {extractor_name} saved to {output_path}")
 
