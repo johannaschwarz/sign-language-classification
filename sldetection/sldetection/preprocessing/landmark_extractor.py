@@ -95,7 +95,12 @@ class LandmarkExtractor(ABC):
         return self.mediapipe_to_features(self._extract_landmarks(frames, fps))
 
     def create_output_video_with_landmarks(
-        self, input_frames: list[np.ndarray], fps: float, output_path: str, codec="mp4v"
+        self,
+        input_frames: list[np.ndarray],
+        fps: float,
+        output_path: str,
+        codec="mp4v",
+        keep_landmarks=None,
     ):
         """
         Draws landmarks on the given frames and writes the output to a video file.
@@ -103,8 +108,24 @@ class LandmarkExtractor(ABC):
         :param input_frames: list of original frames (np.ndarray)
         :param fps: frames per second of the output video
         :param output_path: path to the output video file
+        :param codec: codec to use for the output video
+        :param keep_landmarks: list of landmark results to keep. Only supported for PoseLandmarkerResults.
         """
         landmark_results = self._extract_landmarks(input_frames, fps)
+        if keep_landmarks:
+            for result in landmark_results:
+                if not isinstance(result, PoseLandmarkerResult):
+                    raise ValueError(
+                        "The keep_landmarks parameter is only supported for PoseLandmarkerResults"
+                    )
+
+                for i, landmark in enumerate(result.pose_landmarks[0]):
+                    if i not in keep_landmarks:
+                        landmark.presence = 0.0
+
+                for i, landmark in enumerate(result.pose_world_landmarks[0]):
+                    if i not in keep_landmarks:
+                        landmark.presence = 0.0
 
         # Assume all frames are same size and shape is (height, width, channels)
         height, width, _ = input_frames[0].shape

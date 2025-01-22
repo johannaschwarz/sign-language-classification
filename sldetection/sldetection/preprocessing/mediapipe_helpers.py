@@ -77,7 +77,10 @@ def draw_pose_landmarks_on_image(rgb_image, detection_result):
         pose_landmarks_proto.landmark.extend(
             [
                 landmark_pb2.NormalizedLandmark(
-                    x=landmark.x, y=landmark.y, z=landmark.z
+                    x=landmark.x,
+                    y=landmark.y,
+                    z=landmark.z,
+                    presence=landmark.presence,
                 )
                 for landmark in pose_landmarks
             ]

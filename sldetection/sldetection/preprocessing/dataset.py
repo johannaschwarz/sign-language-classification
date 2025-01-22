@@ -37,6 +37,8 @@ class SignLanguageDataset(Dataset):
     Each feature vector will be a concatenation of the different landmarks.
     """
 
+    KEEP_POSE_LANDMARKS = [11, 12, 13, 14, 15, 16]
+
     def __init__(
         self,
         feature_paths: list[Path],
@@ -113,7 +115,9 @@ class SignLanguageDataset(Dataset):
 
             if feature_types[i] == "pose":
                 # drop irrelvant pose features
-                features.append(landmarks[:, [11, 12, 13, 14, 15, 16], :])
+                features.append(
+                    landmarks[:, SignLanguageDataset.KEEP_POSE_LANDMARKS, :]
+                )
             else:
                 features.append(landmarks)
 

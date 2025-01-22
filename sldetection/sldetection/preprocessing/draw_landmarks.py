@@ -5,6 +5,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from sldetection.preprocessing.dataset import SignLanguageDataset
 from sldetection.preprocessing.landmark_extractor import (
     HandLandmarkExtractor,
     HolisticLandmarkExtractor,
@@ -98,6 +99,7 @@ def main():
             frames,
             fps,
             output_path,
+            keep_landmarks=SignLanguageDataset.KEEP_POSE_LANDMARKS,
         )
         logging.info(f"Landmarks drawn by {extractor_name} saved to {output_path}")
 
