@@ -216,6 +216,7 @@ class HandLandmarkExtractor(LandmarkExtractor):
         options = HandLandmarkerOptions(
             base_options=BaseOptions(model_asset_path=self.model_path),
             running_mode=RunningMode.VIDEO,
+            num_hands=2,
         )
         return HandLandmarker.create_from_options(options)
 
