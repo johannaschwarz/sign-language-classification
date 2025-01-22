@@ -41,7 +41,7 @@ def extract_landmarks_from_video(
 
     if video_path.with_suffix(".mp4").exists():
         # WLASL dataset videos are in mp4 format
-        frames, fps = extract_frames_from_video(video_path)
+        frames, fps = extract_frames_from_video(video_path.with_suffix(".mp4"))
     elif video_path.is_dir():
         # AVASAG dataset videos are in image folders
         frames = extract_frames_from_image_folder(video_path)
