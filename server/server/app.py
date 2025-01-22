@@ -1,8 +1,10 @@
+import os
 import tempfile
 from pathlib import Path
 from typing import Annotated
 
-from litestar import Litestar, post
+from litestar import Litestar, post, status_codes
+from litestar.background_tasks import BackgroundTask
 from litestar.config.cors import CORSConfig
 from litestar.datastructures import UploadFile
 from litestar.enums import RequestEncodingType
@@ -10,6 +12,7 @@ from litestar.exceptions import HTTPException
 from litestar.openapi.config import OpenAPIConfig
 from litestar.openapi.plugins import ScalarRenderPlugin
 from litestar.params import Body
+from litestar.response import File
 
 from sldetection.model.inference import Inferrer
 
@@ -26,7 +29,10 @@ async def handle_file_upload(
     """
 
     if data.content_type != "video/mp4":
-        return HTTPException(detail="Only mp4 files are accepted", status_code=400)
+        return HTTPException(
+            detail="Only mp4 files are accepted",
+            status_code=status_codes.HTTP_400_BAD_REQUEST,
+        )
 
     with tempfile.NamedTemporaryFile(suffix=".mp4") as temp:
         temp.write(await data.read())
@@ -36,8 +42,39 @@ async def handle_file_upload(
     return {"top_five": top_five}
 
 
+@post("/draw_landmarks")
+async def handle_file_upload_with_landmarks(
+    data: Annotated[UploadFile, Body(media_type=RequestEncodingType.MULTI_PART)],
+) -> File:
+    """
+    Upload a file to infer sign language from and return the video with landmarks drawn on.
+    authors: Johanna Schwarz
+    """
+
+    if data.content_type != "video/mp4":
+        return HTTPException(
+            detail="Only mp4 files are accepted",
+            status_code=status_codes.HTTP_400_BAD_REQUEST,
+        )
+
+    with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as temp:
+        temp.write(await data.read())
+        temp.flush()
+        video_with_landmarks_path = inferrer.draw_landmarks_on_video(Path(temp.name))
+
+    def cleanup(file_path: str):
+        os.remove(file_path)
+
+    return File(
+        video_with_landmarks_path,
+        media_type="video/mp4",
+        filename=data.filename + "video_with_landmarks.mp4",
+        background=BackgroundTask(cleanup, video_with_landmarks_path),
+    )
+
+
 app = Litestar(
-    route_handlers=[handle_file_upload],
+    route_handlers=[handle_file_upload, handle_file_upload_with_landmarks],
     openapi_config=OpenAPIConfig(
         title="Sign Language Detection API",
         version="0.1.0",
