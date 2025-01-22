@@ -20,6 +20,7 @@ from sldetection.preprocessing.pipeline import (
     POSE_EXTRACTOR_MODEL,
     extract_landmarks_from_video,
 )
+from sldetection.preprocessing.utils import extract_frames_from_video
 
 
 class Inferrer:
@@ -102,6 +103,24 @@ class Inferrer:
         ]
 
         return top_5_predictions
+
+    def draw_landmarks_on_video(self, video_path: Path) -> Path:
+        """
+        Draw landmarks on a given video file.
+
+        :param video_path: Path to the video file.
+        :return: Path to the video file with landmarks drawn on.
+        """
+        frames, fps = extract_frames_from_video(Path(video_path))
+
+        self.pose_extractor.create_output_video_with_landmarks(frames, fps, video_path)
+
+        frames, fps = extract_frames_from_video(Path(video_path))
+        self.hand_landmark_extractor.create_output_video_with_landmarks(
+            frames, fps, video_path
+        )
+
+        return video_path
 
 
 def main():
