@@ -113,11 +113,13 @@ class Inferrer:
         """
         frames, fps = extract_frames_from_video(Path(video_path))
 
-        self.pose_extractor.create_output_video_with_landmarks(frames, fps, video_path)
+        self.pose_extractor.create_output_video_with_landmarks(
+            frames, fps, video_path, codec="H264"
+        )
 
         frames, fps = extract_frames_from_video(Path(video_path))
         self.hand_landmark_extractor.create_output_video_with_landmarks(
-            frames, fps, video_path
+            frames, fps, video_path, codec="H264"
         )
 
         return video_path

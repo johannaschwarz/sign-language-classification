@@ -95,7 +95,7 @@ class LandmarkExtractor(ABC):
         return self.mediapipe_to_features(self._extract_landmarks(frames, fps))
 
     def create_output_video_with_landmarks(
-        self, input_frames: list[np.ndarray], fps: float, output_path: str
+        self, input_frames: list[np.ndarray], fps: float, output_path: str, codec="mp4v"
     ):
         """
         Draws landmarks on the given frames and writes the output to a video file.
@@ -109,7 +109,7 @@ class LandmarkExtractor(ABC):
         # Assume all frames are same size and shape is (height, width, channels)
         height, width, _ = input_frames[0].shape
 
-        fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+        fourcc = cv2.VideoWriter_fourcc(*codec)
         out = cv2.VideoWriter(output_path, fourcc, fps, (width, height))
 
         for frame, result in zip(input_frames, landmark_results):
