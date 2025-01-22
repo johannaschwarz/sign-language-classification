@@ -175,19 +175,21 @@ class SignLanguageDataset(Dataset):
         return features, torch.tensor([self.classes.index(target)])
 
 
-def padded_collate(batch: Any) -> tuple[torch.Tensor, torch.Tensor]:
+def padded_collate(batch: Any) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """
     Batches containing time series data of different lengths need to be padded to the same length.
 
     :param batch: List of tuples containing the features and the target
-    :return: Tuple of padded features and targets
+    :return: Tuple of padded features, mask and targets
 
     :author: Niklas Rousset
     """
     features, targets = zip(*batch)
-    features = pad_sequence(features, batch_first=True)
+    features = pad_sequence(features, padding_value=-8.0, batch_first=True)
+    mask = (features == -8.0).any(dim=-1)
+
     targets = torch.tensor(targets)
-    return features, targets
+    return features, mask, targets
 
 
 def parse_wlasl_map(path: Path) -> list[VideoData]:
