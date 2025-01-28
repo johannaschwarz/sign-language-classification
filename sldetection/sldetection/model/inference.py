@@ -92,7 +92,10 @@ class Inferrer:
         )
 
         with torch.no_grad():
-            output = self.model(features)
+            output = self.model(
+                features,
+                torch.tensor([False] * features.shape[1]).unsqueeze(0).to(self.device),
+            )
 
         probabilities = torch.softmax(output, dim=1).squeeze(0).cpu().numpy()
         top_5_indices = probabilities.argsort()[-5:][::-1]
