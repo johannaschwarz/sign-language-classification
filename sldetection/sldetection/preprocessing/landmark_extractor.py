@@ -125,10 +125,14 @@ class LandmarkExtractor(ABC):
                         "The keep_landmarks parameter is only supported for PoseLandmarkerResults"
                     )
 
+                if not result.pose_landmarks:
+                    continue
                 for i, landmark in enumerate(result.pose_landmarks[0]):
                     if i not in keep_landmarks:
                         landmark.presence = 0.0
 
+                if not result.pose_world_landmarks:
+                    continue
                 for i, landmark in enumerate(result.pose_world_landmarks[0]):
                     if i not in keep_landmarks:
                         landmark.presence = 0.0
