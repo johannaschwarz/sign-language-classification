@@ -207,6 +207,7 @@
       const formData = new FormData();
       formData.append('file', file, file.name);
       console.log(formData);
+      callDrawLandmarks(formData);
       await callVideoInference(formData);
     });
 
@@ -235,6 +236,34 @@
         const errorNode = document.createElement('p');
         errorNode.textContent = 'Error: ' + response;
         responseContainer.appendChild(errorNode);
+      }
+    }
+
+    async function displayDrawResponse(response) {
+      const blob = await response.blob();
+      const videoUrl = URL.createObjectURL(blob);
+      const videoPreview = document.getElementById('uploadedVideoPreview');
+      videoPreview.src = videoUrl;
+      videoPreview.classList.remove('hidden');
+      videoPreview.load();
+    }
+
+    async function callDrawLandmarks(formData) {
+      console.log('Calling draw landmarks');
+
+      try {
+        const response = await fetch(host + 'draw_landmarks', {
+          method: 'POST',
+          body: formData
+        });
+
+        displayDrawResponse(response);
+      } catch (error) {
+        console.error(error);
+        spinner.classList.add('hidden');
+        const errorNode = document.createElement("p");
+        errorNode.innerText = 'Error uploading file: ' + error;
+        responseDiv.appendChild(errorNode);
       }
     }
 

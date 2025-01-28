@@ -37,6 +37,8 @@ class SignLanguageDataset(Dataset):
     Each feature vector will be a concatenation of the different landmarks.
     """
 
+    KEEP_POSE_LANDMARKS = [11, 12, 13, 14, 15, 16]
+
     def __init__(
         self,
         feature_paths: list[Path],
@@ -113,7 +115,9 @@ class SignLanguageDataset(Dataset):
 
             if feature_types[i] == "pose":
                 # drop irrelvant pose features
-                features.append(landmarks[:, [11, 12, 13, 14, 15, 16], :])
+                features.append(
+                    landmarks[:, SignLanguageDataset.KEEP_POSE_LANDMARKS, :]
+                )
             else:
                 features.append(landmarks)
 
@@ -192,9 +196,9 @@ def padded_collate(batch: Any) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor
     return features, mask, targets
 
 
-def parse_wlasl_map(path: Path) -> list[VideoData]:
+def parse_target_map(path: Path) -> list[VideoData]:
     """
-    Parse the ground truth map file of the WLASL dataset
+    Parse the ground truth map file of a dataset
 
     :param path: Path to the ground truth map file
     :return: List of VideoData objects
@@ -202,9 +206,9 @@ def parse_wlasl_map(path: Path) -> list[VideoData]:
     :author: Niklas Rousset
     """
 
-    wlasl = json.loads(path.read_text())
+    target_map = json.loads(path.read_text())
     video_data = []
-    for gloss in wlasl:
+    for gloss in target_map:
         for video in gloss["instances"]:
             video_data.append(
                 VideoData(

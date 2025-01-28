@@ -5,13 +5,16 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from sldetection.preprocessing.dataset import SignLanguageDataset
 from sldetection.preprocessing.landmark_extractor import (
+    FaceLandmarkExtractor,
     HandLandmarkExtractor,
     HolisticLandmarkExtractor,
     PoseExtractor,
 )
 from sldetection.preprocessing.pipeline import (
     DEFAULT_FPS,
+    FACE_LANDMARK_EXTRACTOR_MODEL,
     HAND_LANDMARK_EXTRACTOR_MODEL,
     POSE_EXTRACTOR_MODEL,
 )
@@ -42,6 +45,7 @@ def main():
     available_extractors = {
         "pose": PoseExtractor(str(POSE_EXTRACTOR_MODEL)),
         "hand": HandLandmarkExtractor(str(HAND_LANDMARK_EXTRACTOR_MODEL)),
+        "face": FaceLandmarkExtractor(str(FACE_LANDMARK_EXTRACTOR_MODEL)),
         "holistic": HolisticLandmarkExtractor(),
     }
 
@@ -98,6 +102,11 @@ def main():
             frames,
             fps,
             output_path,
+            keep_landmarks=(
+                SignLanguageDataset.KEEP_POSE_LANDMARKS
+                if extractor_name == "pose"
+                else None
+            ),
         )
         logging.info(f"Landmarks drawn by {extractor_name} saved to {output_path}")
 

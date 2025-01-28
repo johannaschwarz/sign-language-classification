@@ -8,6 +8,7 @@ import numpy as np
 from dotenv import load_dotenv
 
 from sldetection.preprocessing.landmark_extractor import (
+    FaceLandmarkExtractor,
     HandLandmarkExtractor,
     LandmarkExtractor,
     PoseExtractor,
@@ -20,6 +21,7 @@ from sldetection.preprocessing.utils import (
 
 POSE_EXTRACTOR_MODEL = Path("../models/mediapipe/pose_landmarker_heavy.task")
 HAND_LANDMARK_EXTRACTOR_MODEL = Path("../models/mediapipe/hand_landmarker.task")
+FACE_LANDMARK_EXTRACTOR_MODEL = Path("../models/mediapipe/face_landmarker.task")
 
 DEFAULT_FPS = 60
 
@@ -41,7 +43,7 @@ def extract_landmarks_from_video(
 
     if video_path.with_suffix(".mp4").exists():
         # WLASL dataset videos are in mp4 format
-        frames, fps = extract_frames_from_video(video_path)
+        frames, fps = extract_frames_from_video(video_path.with_suffix(".mp4"))
     elif video_path.is_dir():
         # AVASAG dataset videos are in image folders
         frames = extract_frames_from_image_folder(video_path)
@@ -125,6 +127,7 @@ def main():
     available_extractors = {
         "pose": PoseExtractor(str(POSE_EXTRACTOR_MODEL)),
         "hand": HandLandmarkExtractor(str(HAND_LANDMARK_EXTRACTOR_MODEL)),
+        "face": FaceLandmarkExtractor(str(FACE_LANDMARK_EXTRACTOR_MODEL)),
         # "holistic": HolisticLandmarkExtractor(),
     }
 
