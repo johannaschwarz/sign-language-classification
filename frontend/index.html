@@ -12,6 +12,14 @@
   <h1>Sign Language Detection</h1>
 
   <div class="container">
+    <div class="language-selector">
+      <label for="language">Choose Language:</label>
+      <select id="language">
+        <option value="asl">American Sign Language (ASL)</option>
+        <option value="dgs">Deutsche Gebärdensprache (DGS)</option>
+      </select>
+    </div>
+
     <div class="tabs">
       <button class="tablink active" id="Upload-toggle" onclick="openTab(event, 'Upload')">Upload</button>
       <button class="tablink" id="Record-toggle" onclick="openTab(event, 'Record')">Record</button>
@@ -252,7 +260,7 @@
       console.log('Calling draw landmarks');
 
       try {
-        const response = await fetch(host + 'draw_landmarks', {
+        const response = await fetch(host + 'draw_landmarks?language=' + language, {
           method: 'POST',
           body: formData
         });
@@ -271,8 +279,10 @@
       responseDiv.textContent = '';
       spinner.classList.remove('hidden');
 
+      let language = document.getElementById('language').value;
+
       try {
-        const response = await fetch(host + 'infer', {
+        const response = await fetch(host + 'infer?language=' + language, {
           method: 'POST',
           body: formData
         });

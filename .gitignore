@@ -6,7 +6,8 @@ __pycache__
 models/*
 !models/best_wlasl
 !models/best_avasag
-!models/inference_model.json
+!models/dgs_inference_model.json
+!models/asl_inference_model.json
 
 # environment
 *.env

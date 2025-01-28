@@ -30,13 +30,11 @@ class Inferrer:
     :authors: Johanna Schwarz, Niklas Rousset
     """
 
-    INFERENCE_MODEL_PATH = Path("..", "models", "inference_model.json")
-
-    def __init__(self):
+    def __init__(self, model_spec_path: Path):
         """
         Initializes the Inferrer.
         """
-        with self.INFERENCE_MODEL_PATH.open("r") as f:
+        with model_spec_path.open("r") as f:
             model_params = json.load(f)
 
         match model_params["model_class"]:
@@ -140,7 +138,7 @@ def main():
     """
     if len(sys.argv) < 2:
         logging.error(
-            "Please specify the video file to process. "
+            "Please specify the video file to process."
             f"It should be located in {DATA_PATH}, as specified by the environment variable VIDEO_DATA_DIR"
         )
         return
@@ -148,7 +146,9 @@ def main():
     video_path = DATA_PATH / sys.argv[1]
     logging.info(f"Starting inference on video {video_path}...")
 
-    inferrer = Inferrer()
+    model_spec_path = Path("..", "models", "asl_inference_model.json")
+
+    inferrer = Inferrer(model_spec_path)
     prediction, confidence = inferrer.inference_on_video(video_path)
 
     logging.info(
