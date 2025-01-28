@@ -1,5 +1,6 @@
 import os
 import tempfile
+from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
 
@@ -16,17 +17,30 @@ from litestar.response import File
 
 from sldetection.model.inference import Inferrer
 
-inferrer = Inferrer()
+MODEL_BASE_PATH = Path("..", "models")
+
+
+class LanguageModels(StrEnum):
+    ASL = "asl"
+    DGS = "dgs"
+
+
+inferrers = {
+    LanguageModels.ASL: Inferrer(MODEL_BASE_PATH / "asl_inference_model.json"),
+    LanguageModels.DGS: Inferrer(MODEL_BASE_PATH / "dgs_inference_model.json"),
+}
 
 
 @post("/infer")
 async def handle_file_upload(
     data: Annotated[UploadFile, Body(media_type=RequestEncodingType.MULTI_PART)],
+    language: LanguageModels,
 ) -> dict[str, list[tuple[str, float]]]:
     """
     Upload a file to infer sign language from.
     authors: Johanna Schwarz, Niklas Rousset
     """
+    inferrer = inferrers[language]
 
     if data.content_type != "video/mp4":
         return HTTPException(
@@ -45,11 +59,13 @@ async def handle_file_upload(
 @post("/draw_landmarks")
 async def handle_file_upload_with_landmarks(
     data: Annotated[UploadFile, Body(media_type=RequestEncodingType.MULTI_PART)],
+    language: LanguageModels,
 ) -> File:
     """
     Upload a file to infer sign language from and return the video with landmarks drawn on.
     authors: Johanna Schwarz
     """
+    inferrer = inferrers[language]
 
     if data.content_type != "video/mp4":
         return HTTPException(
