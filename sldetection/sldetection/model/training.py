@@ -224,7 +224,7 @@ def main():
     data_paths = [
         Path(DATA_PATH, "pose"),
         Path(DATA_PATH, "hand"),
-        # Path(DATA_PATH, "face"),
+        Path(DATA_PATH, "face"),
     ]
 
     train = data = SignLanguageDataset(
@@ -249,15 +249,16 @@ def main():
         raise ValueError("Your dataset is empty, there is nothing to learn from it.")
 
     logging.info(f"Selected dataset: {DATA_PATH.parts[-1]}")
+    logging.info(f"Train data count: {len(train)}")
+    logging.info(f"Validation data count: {len(val)}")
+    logging.info(f"Test data count: {len(test)}")
+    logging.info(f"Feature vector size: {data[0][0].shape[1]}")
 
-    model = BaselineTransformer(data[0][0].shape[1], len(data.classes))
+    model = BaselineTransformer(data[0][0].shape[1], len(data.classes), num_heads=4)
     # model = SPOTER(len(data.classes), train[0][0].shape[1])
     # model = SPOTER_NoPE_batchFirst(len(data.classes), train[0][0].shape[1], 8)
     # args.batch_size = 1  # spoter in its current form only supports batch size 1
 
-    logging.info(f"Train data count: {len(train)}")
-    logging.info(f"Validation data count: {len(val)}")
-    logging.info(f"Test data count: {len(test)}")
     logging.info(
         f"Starting training... (Epochs: {args.epochs}, Batch-Size: {args.batch_size}, Learning-Rate: {args.learning_rate})"
     )
