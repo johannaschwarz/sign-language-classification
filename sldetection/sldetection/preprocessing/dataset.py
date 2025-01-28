@@ -194,9 +194,9 @@ def padded_collate(batch: Any) -> tuple[torch.Tensor, torch.Tensor]:
     return features, targets
 
 
-def parse_wlasl_map(path: Path) -> list[VideoData]:
+def parse_target_map(path: Path) -> list[VideoData]:
     """
-    Parse the ground truth map file of the WLASL dataset
+    Parse the ground truth map file of a dataset
 
     :param path: Path to the ground truth map file
     :return: List of VideoData objects
@@ -204,9 +204,9 @@ def parse_wlasl_map(path: Path) -> list[VideoData]:
     :author: Niklas Rousset
     """
 
-    wlasl = json.loads(path.read_text())
+    target_map = json.loads(path.read_text())
     video_data = []
-    for gloss in wlasl:
+    for gloss in target_map:
         for video in gloss["instances"]:
             video_data.append(
                 VideoData(
