@@ -3,7 +3,7 @@
     "num_features": 96,
     "num_heads": 8,
     "num_classes": 100,
-    "model_path": "models/checkpoints/checkpoint_28_01_2025_11_06_45/parameters.pth",
+    "model_path": "models/best_avasag/parameters.pth",
     "classes": [
         "num.4-9-0",
         "wagen2",
