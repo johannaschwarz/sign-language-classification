@@ -6,6 +6,11 @@ import numpy as np
 from mediapipe.tasks.python import BaseOptions
 from mediapipe.tasks.python.components.containers.landmark import NormalizedLandmark
 from mediapipe.tasks.python.vision import RunningMode
+from mediapipe.tasks.python.vision.face_landmarker import (
+    FaceLandmarker,
+    FaceLandmarkerOptions,
+    FaceLandmarkerResult,
+)
 from mediapipe.tasks.python.vision.hand_landmarker import (
     HandLandmarker,
     HandLandmarkerOptions,
@@ -19,6 +24,7 @@ from mediapipe.tasks.python.vision.pose_landmarker import (
 )
 
 from sldetection.preprocessing.mediapipe_helpers import (
+    draw_face_landmarks_on_image,
     draw_hand_landmarks_on_image,
     draw_holistic_landmarks_on_image,
     draw_pose_landmarks_on_image,
@@ -299,6 +305,79 @@ class HandLandmarkExtractor(LandmarkExtractor):
         :returns: cv2 frame with landmarks
         """
         return draw_hand_landmarks_on_image(frame, result)
+
+
+class FaceLandmarkExtractor(LandmarkExtractor):
+    """
+    Extracts face landmarks from a video
+
+    :author: Johanna Schwarz
+    """
+
+    _NUMBER_OF_LANDMARKS = 478
+
+    def __init__(self, model_path: str):
+        """
+        :param model_path: path to the mediapipe face landmark model
+        """
+        self.model_path = model_path
+
+    def _create_landmarker(self) -> FaceLandmarker:
+        """
+        :returns: The mediapipe face landmark detector
+        """
+        options = FaceLandmarkerOptions(
+            base_options=BaseOptions(model_asset_path=self.model_path),
+            running_mode=RunningMode.VIDEO,
+        )
+        return FaceLandmarker.create_from_options(options)
+
+    def mediapipe_to_features(
+        self, landmark_results: list[FaceLandmarkerResult]
+    ) -> np.ndarray:
+        """
+        Converts mediapipe face landmarks to features.
+        The Normalized Landmarks are used for the output.
+
+        :param landmarks: list of mediapipe landmark results
+        :returns: np.ndarray of features
+        """
+        temporal_features = []
+        for landmark_result in landmark_results:
+            features = np.zeros((self._NUMBER_OF_LANDMARKS, 3)) - 1
+
+            if not landmark_result.face_landmarks:
+                temporal_features.append(features)
+                continue
+
+            features = np.array(
+                list(
+                    map(
+                        lambda landmark: (
+                            (
+                                landmark.x,
+                                landmark.y,
+                                landmark.z,
+                            )
+                        ),
+                        # we only have one face per frame
+                        landmark_result.face_landmarks[0],
+                    )
+                )
+            )
+            temporal_features.append(features)
+
+        return np.array(temporal_features)
+
+    def _draw_landmarks_on_image(self, frame: np.ndarray, result: FaceLandmarkerResult):
+        """
+        Draws face landmarks on an image
+
+        :param frame: cv2 frame
+        :param result: mediapipe landmark result
+        :returns: cv2 frame with landmarks
+        """
+        return draw_face_landmarks_on_image(frame, result)
 
 
 class HolisticLandmarkExtractor(LandmarkExtractor):

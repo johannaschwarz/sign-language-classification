@@ -8,6 +8,7 @@ import numpy as np
 from dotenv import load_dotenv
 
 from sldetection.preprocessing.landmark_extractor import (
+    FaceLandmarkExtractor,
     HandLandmarkExtractor,
     LandmarkExtractor,
     PoseExtractor,
@@ -20,6 +21,7 @@ from sldetection.preprocessing.utils import (
 
 POSE_EXTRACTOR_MODEL = Path("../models/mediapipe/pose_landmarker_heavy.task")
 HAND_LANDMARK_EXTRACTOR_MODEL = Path("../models/mediapipe/hand_landmarker.task")
+FACE_LANDMARK_EXTRACTOR_MODEL = Path("../models/mediapipe/face_landmarker.task")
 
 DEFAULT_FPS = 60
 
@@ -125,6 +127,7 @@ def main():
     available_extractors = {
         "pose": PoseExtractor(str(POSE_EXTRACTOR_MODEL)),
         "hand": HandLandmarkExtractor(str(HAND_LANDMARK_EXTRACTOR_MODEL)),
+        "face": FaceLandmarkExtractor(str(FACE_LANDMARK_EXTRACTOR_MODEL)),
         # "holistic": HolisticLandmarkExtractor(),
     }
 
