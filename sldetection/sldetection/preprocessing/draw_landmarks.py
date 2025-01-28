@@ -7,12 +7,14 @@ from dotenv import load_dotenv
 
 from sldetection.preprocessing.dataset import SignLanguageDataset
 from sldetection.preprocessing.landmark_extractor import (
+    FaceLandmarkExtractor,
     HandLandmarkExtractor,
     HolisticLandmarkExtractor,
     PoseExtractor,
 )
 from sldetection.preprocessing.pipeline import (
     DEFAULT_FPS,
+    FACE_LANDMARK_EXTRACTOR_MODEL,
     HAND_LANDMARK_EXTRACTOR_MODEL,
     POSE_EXTRACTOR_MODEL,
 )
@@ -43,6 +45,7 @@ def main():
     available_extractors = {
         "pose": PoseExtractor(str(POSE_EXTRACTOR_MODEL)),
         "hand": HandLandmarkExtractor(str(HAND_LANDMARK_EXTRACTOR_MODEL)),
+        "face": FaceLandmarkExtractor(str(FACE_LANDMARK_EXTRACTOR_MODEL)),
         "holistic": HolisticLandmarkExtractor(),
     }
 
