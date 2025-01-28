@@ -37,6 +37,11 @@ input[type="file"] {
     font-size: 16px;
 }
 
+.language-selector {
+    padding: 10px;
+    text-align: center;
+}
+
 .tabs {
     display: flex;
     justify-content: space-between;
