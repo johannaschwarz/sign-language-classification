@@ -217,22 +217,28 @@ def main():
 
     ground_truth = parse_target_map(LABEL_DATA_PATH)
 
+    data_paths = [
+        Path(DATA_PATH, "pose"),
+        Path(DATA_PATH, "hand"),
+        # Path(DATA_PATH, "face"),
+    ]
+
     train = data = SignLanguageDataset(
-        [
-            Path(DATA_PATH, "pose"),
-            Path(DATA_PATH, "hand"),
-        ],
+        data_paths,
         ground_truth,
-        split=["train", "test"],
+        split="train",
+    )
+
+    val = SignLanguageDataset(
+        data_paths,
+        ground_truth,
+        split="val",
     )
 
     test = SignLanguageDataset(
-        [
-            Path(DATA_PATH, "pose"),
-            Path(DATA_PATH, "hand"),
-        ],
+        data_paths,
         ground_truth,
-        split="val",
+        split="test",
     )
 
     if len(train) == 0:
@@ -246,12 +252,13 @@ def main():
     # args.batch_size = 1  # spoter in its current form only supports batch size 1
 
     logging.info(f"Train data count: {len(train)}")
+    logging.info(f"Validation data count: {len(val)}")
     logging.info(f"Test data count: {len(test)}")
     logging.info(
         f"Starting training... (Epochs: {args.epochs}, Batch-Size: {args.batch_size}, Learning-Rate: {args.learning_rate})"
     )
 
-    train_loop(model, train, test, args.epochs, args.batch_size, args.learning_rate)
+    train_loop(model, train, val, args.epochs, args.batch_size, args.learning_rate)
 
     save_model_checkpoint(model, data.classes)
 
