@@ -112,12 +112,14 @@ def train_loop(
             )
             model.train()
 
-        for features, target in data_loader:
+        for features, mask, target in data_loader:
+            # mask = (features == -8.0).to(device)
+            mask = mask.to(device)
             features = features.to(device).float()
             target = target.to(device)
 
             optimizer.zero_grad()
-            output = model(features)
+            output = model(features, mask)
 
             loss = loss_fn(output, target)
             losses.append(loss.item())
@@ -155,11 +157,13 @@ def eval_model(
     all_predictions = []
 
     with torch.no_grad():
-        for features, target in data_loader:
+        for features, mask, target in data_loader:
+            # mask = (features == -8.0).to(device)
+            mask = mask.to(device)
             features = features.to(device).float()
             target = target.to(device)
 
-            output = model(features).cpu().numpy()
+            output = model(features, mask).cpu().numpy()
             predicted = np.argmax(output, axis=1)
 
             all_targets.extend(target.cpu().numpy())

@@ -1,6 +1,9 @@
 version: "3"
 
-tasks:    
+env:
+  PYTORCH_ENABLE_MPS_FALLBACK: 1
+
+tasks:
   preprocess:
     desc: "Starts the preprocessing pipeline"
     cmds:

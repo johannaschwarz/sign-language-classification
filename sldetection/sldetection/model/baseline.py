@@ -69,9 +69,9 @@ class BaselineTransformer(nn.Module):
         self.positional_encoding = self.positional_encoding.to(device)
         return self
 
-    def forward(self, x):
+    def forward(self, x, mask):
         x = self.positional_encoding(x)
-        x = self.encoder(x)
+        x = self.encoder(x, src_key_padding_mask=mask)
         x = x.mean(dim=1)
         x = self.linear(x)
         return x
