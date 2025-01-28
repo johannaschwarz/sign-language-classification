@@ -18,7 +18,7 @@ from sldetection.model.utils import select_device
 from sldetection.preprocessing.dataset import (
     SignLanguageDataset,
     padded_collate,
-    parse_wlasl_map,
+    parse_target_map,
 )
 
 load_dotenv()
@@ -215,14 +215,14 @@ def main():
     )
     args = parser.parse_args()
 
-    wlasl_ground_truth = parse_wlasl_map(LABEL_DATA_PATH)
+    ground_truth = parse_target_map(LABEL_DATA_PATH)
 
     train = data = SignLanguageDataset(
         [
             Path(DATA_PATH, "pose"),
             Path(DATA_PATH, "hand"),
         ],
-        wlasl_ground_truth,
+        ground_truth,
         split=["train", "test"],
     )
 
@@ -231,7 +231,7 @@ def main():
             Path(DATA_PATH, "pose"),
             Path(DATA_PATH, "hand"),
         ],
-        wlasl_ground_truth,
+        ground_truth,
         split="val",
     )
 
