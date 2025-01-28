@@ -258,7 +258,7 @@
 
     async function callDrawLandmarks(formData) {
       console.log('Calling draw landmarks');
-
+      let language = document.getElementById('language').value;
       try {
         const response = await fetch(host + 'draw_landmarks?language=' + language, {
           method: 'POST',
