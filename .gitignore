@@ -5,6 +5,7 @@ __pycache__
 # model files
 models/*
 !models/best_wlasl
+!models/best_avasag
 !models/inference_model.json
 
 # environment
