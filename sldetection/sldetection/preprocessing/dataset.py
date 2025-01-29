@@ -266,6 +266,11 @@ class SignLanguageDataset(Dataset):
                 features.append(
                     landmarks[:, SignLanguageDataset.KEEP_POSE_LANDMARKS, :]
                 )
+            elif feature_types[i] == "face":
+                # drop irrelvant face features
+                features.append(
+                    landmarks[:, SignLanguageDataset.KEEP_FACE_LANDMARKS, :]
+                )
             else:
                 features.append(landmarks)
 
