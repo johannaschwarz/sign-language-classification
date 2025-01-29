@@ -27,7 +27,10 @@ def draw_face_landmarks_on_image(rgb_image, detection_result):
         face_landmarks_proto.landmark.extend(
             [
                 landmark_pb2.NormalizedLandmark(
-                    x=landmark.x, y=landmark.y, z=landmark.z
+                    x=landmark.x,
+                    y=landmark.y,
+                    z=landmark.z,
+                    presence=landmark.presence,
                 )
                 for landmark in face_landmarks
             ]
@@ -117,7 +120,10 @@ def draw_hand_landmarks_on_image(frame, result):
         hand_landmarks_proto.landmark.extend(
             [
                 landmark_pb2.NormalizedLandmark(
-                    x=landmark.x, y=landmark.y, z=landmark.z
+                    x=landmark.x,
+                    y=landmark.y,
+                    z=landmark.z,
+                    presence=landmark.presence,
                 )
                 for landmark in hand_landmarks
             ]

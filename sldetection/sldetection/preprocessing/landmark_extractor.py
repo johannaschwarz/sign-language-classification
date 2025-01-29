@@ -115,27 +115,30 @@ class LandmarkExtractor(ABC):
         :param fps: frames per second of the output video
         :param output_path: path to the output video file
         :param codec: codec to use for the output video
-        :param keep_landmarks: list of landmark results to keep. Only supported for PoseLandmarkerResults.
+        :param keep_landmarks: list of landmark results to keep. Only supported for PoseLandmarkerResults and FaceLandmarkerResults.
         """
         landmark_results = self._extract_landmarks(input_frames, fps)
         if keep_landmarks:
             for result in landmark_results:
-                if not isinstance(result, PoseLandmarkerResult):
+                if isinstance(result, PoseLandmarkerResult):
+                    if result.pose_landmarks:
+                        for i, landmark in enumerate(result.pose_landmarks[0]):
+                            if i not in keep_landmarks:
+                                landmark.presence = 0.0
+
+                    if result.pose_world_landmarks:
+                        for i, landmark in enumerate(result.pose_world_landmarks[0]):
+                            if i not in keep_landmarks:
+                                landmark.presence = 0.0
+                elif isinstance(result, FaceLandmarkerResult):
+                    if result.face_landmarks:
+                        for i, landmark in enumerate(result.face_landmarks[0]):
+                            if i in keep_landmarks:
+                                landmark.presence = 0.6
+                else:
                     raise ValueError(
-                        "The keep_landmarks parameter is only supported for PoseLandmarkerResults"
+                        "The keep_landmarks parameter is only supported for PoseLandmarkerResults and FaceLandmarkerResults"
                     )
-
-                if not result.pose_landmarks:
-                    continue
-                for i, landmark in enumerate(result.pose_landmarks[0]):
-                    if i not in keep_landmarks:
-                        landmark.presence = 0.0
-
-                if not result.pose_world_landmarks:
-                    continue
-                for i, landmark in enumerate(result.pose_world_landmarks[0]):
-                    if i not in keep_landmarks:
-                        landmark.presence = 0.0
 
         # Assume all frames are same size and shape is (height, width, channels)
         height, width, _ = input_frames[0].shape

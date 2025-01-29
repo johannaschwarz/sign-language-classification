@@ -56,7 +56,7 @@ def main():
         nargs="+",
         help="Specify the type of landmarks to extract (Available: all, pose, hand)",
         choices=list(available_extractors.keys()) + ["all"],
-        default=["all"],
+        default=["face"],
     )
     parser.add_argument(
         "-f",
@@ -98,15 +98,17 @@ def main():
             OUTPUT_PATH, f"{video_filename}_{extractor_name}.mp4"
         )
 
+        keep_landmarks = None
+        if extractor_name == "pose":
+            keep_landmarks = SignLanguageDataset.KEEP_POSE_LANDMARKS
+        elif extractor_name == "face":
+            keep_landmarks = SignLanguageDataset.KEEP_FACE_LANDMARKS
+
         extractor.create_output_video_with_landmarks(
             frames,
             fps,
             output_path,
-            keep_landmarks=(
-                SignLanguageDataset.KEEP_POSE_LANDMARKS
-                if extractor_name == "pose"
-                else None
-            ),
+            keep_landmarks=keep_landmarks,
         )
         logging.info(f"Landmarks drawn by {extractor_name} saved to {output_path}")
 
