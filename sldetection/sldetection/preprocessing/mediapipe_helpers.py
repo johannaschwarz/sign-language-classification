@@ -123,7 +123,6 @@ def draw_hand_landmarks_on_image(frame, result):
                     x=landmark.x,
                     y=landmark.y,
                     z=landmark.z,
-                    presence=landmark.presence,
                 )
                 for landmark in hand_landmarks
             ]
