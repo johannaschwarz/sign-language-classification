@@ -128,6 +128,13 @@ def train_loop(
             optimizer.step()
 
         logging.info(f"--- Epoch {epoch}, Avg Loss: {round(np.mean(losses), 2)} ---")
+    eval_model(
+        model,
+        test_dataset,
+        show_confusion_matrix=False,
+        batch_size=batch_size,
+        only_accuracy=True,
+    )
 
 
 def eval_model(
