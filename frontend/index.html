@@ -163,7 +163,7 @@
           uploadRecordedBtn.onclick = async () => {
             const formData = new FormData();
             formData.append('file', recordedBlob, 'recorded-video.mp4');
-            callDrawLandmarks(formData);
+            callDrawLandmarks(formData, "videoPreview");
             await callVideoInference(formData);
           };
         } else {
@@ -216,7 +216,7 @@
       const formData = new FormData();
       formData.append('file', file, file.name);
       console.log(formData);
-      callDrawLandmarks(formData);
+      callDrawLandmarks(formData, "uploadedVideoPreview");
       await callVideoInference(formData);
     });
 
@@ -248,16 +248,16 @@
       }
     }
 
-    async function displayDrawResponse(response) {
+    async function displayDrawResponse(response, target_video_frame) {
       const blob = await response.blob();
       const videoUrl = URL.createObjectURL(blob);
-      const videoPreview = document.getElementById('uploadedVideoPreview');
+      const videoPreview = document.getElementById(target_video_frame);
       videoPreview.src = videoUrl;
       videoPreview.classList.remove('hidden');
       videoPreview.load();
     }
 
-    async function callDrawLandmarks(formData) {
+    async function callDrawLandmarks(formData, target_video_frame) {
       console.log('Calling draw landmarks');
       let language = document.getElementById('language').value;
       try {
@@ -266,7 +266,7 @@
           body: formData
         });
 
-        displayDrawResponse(response);
+        displayDrawResponse(response, target_video_frame);
       } catch (error) {
         console.error(error);
         spinner.classList.add('hidden');
