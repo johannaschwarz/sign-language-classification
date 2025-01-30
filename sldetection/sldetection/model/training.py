@@ -38,17 +38,16 @@ if "EXTRACTION_OUTPUT_DIR" not in os.environ:
 DATA_PATH = Path(os.getenv("EXTRACTION_OUTPUT_DIR"))
 
 
-def save_model_checkpoint(model: nn.Module, classes: list[str]) -> None:
+def save_model_checkpoint(model: nn.Module, classes: list[str], base: Path) -> None:
     """
     Saves a model and associated data into the checkpoints directory.
 
+    :param model: The model to save
+    :param classes: The classes the model was trained on
+    :param base: The base path to store the model
+
     :author: Niklas Rousset, Johanna Schwarz
     """
-    MODEL_CHECKPOINTS.mkdir(parents=True, exist_ok=True)
-    base = (
-        MODEL_CHECKPOINTS / f"checkpoint_{datetime.now().strftime('%d_%m_%Y_%H_%M_%S')}"
-    )
-    base.mkdir(parents=True, exist_ok=True)
     torch.save(
         model.state_dict(),
         base / "parameters.pth",
@@ -84,6 +83,7 @@ def train_loop(
     :param test_dataset: The dataset to evaluate on
     :param epochs: The number of epochs to train for
     :param batch_size: The batch size to use
+    :param lr: The learning rate to use
 
     :authors: Johanna Schwarz, Niklas Rousset
     """
@@ -143,12 +143,17 @@ def eval_model(
     show_confusion_matrix: bool = True,
     batch_size: int = 64,
     only_accuracy: bool = False,
+    base: Path = MODEL_CHECKPOINTS,
 ) -> None:
     """
     Evaluate the given model on the given dataset.
 
     :param model: The model to evaluate
     :param dataset: The dataset to evaluate on
+    :param show_confusion_matrix: If True, a confusion matrix will be shown
+    :param batch_size: The batch size to use
+    :param only_accuracy: If True, only the accuracy will be printed
+    :param base: The base path to store the model
 
     :author: Johanna Schwarz, Niklas Rousset
     """
@@ -191,8 +196,10 @@ def eval_model(
         ConfusionMatrixDisplay.from_predictions(all_targets, all_predictions, ax=ax)
         plt.show()
 
-        # # store confusion matrix plot in model directory
-        # plt.savefig("confusion_matrix.png", dpi=100, bbox_inches="tight", pad_inches=0)
+        # store confusion matrix plot in model directory
+        plt.savefig(
+            base / "confusion_matrix.png", dpi=100, bbox_inches="tight", pad_inches=0
+        )
 
 
 def main():
@@ -269,13 +276,19 @@ def main():
     logging.info(
         f"Starting training... (Epochs: {args.epochs}, Batch-Size: {args.batch_size}, Learning-Rate: {args.learning_rate})"
     )
-
     train_loop(model, train, val, args.epochs, args.batch_size, args.learning_rate)
 
-    save_model_checkpoint(model, data.classes)
+    # save and evaluate model
+    MODEL_CHECKPOINTS.mkdir(parents=True, exist_ok=True)
+    base = (
+        MODEL_CHECKPOINTS / f"checkpoint_{datetime.now().strftime('%d_%m_%Y_%H_%M_%S')}"
+    )
+    base.mkdir(parents=True, exist_ok=True)
+
+    save_model_checkpoint(model, data.classes, base)
 
     logging.info("Starting evaluation...")
-    eval_model(model, test, batch_size=args.batch_size)
+    eval_model(model, test, batch_size=args.batch_size, base=base)
 
 
 if __name__ == "__main__":
