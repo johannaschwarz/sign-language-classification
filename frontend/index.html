@@ -163,6 +163,7 @@
           uploadRecordedBtn.onclick = async () => {
             const formData = new FormData();
             formData.append('file', recordedBlob, 'recorded-video.mp4');
+            callDrawLandmarks(formData);
             await callVideoInference(formData);
           };
         } else {
