@@ -139,6 +139,11 @@ class LandmarkExtractor(ABC):
                     raise ValueError(
                         "The keep_landmarks parameter is only supported for PoseLandmarkerResults and FaceLandmarkerResults"
                     )
+        else:
+            for result in landmark_results:
+                if isinstance(result, FaceLandmarkerResult):
+                    for landmark in result.face_landmarks[0]:
+                        landmark.presence = 0.6
 
         # Assume all frames are same size and shape is (height, width, channels)
         height, width, _ = input_frames[0].shape
