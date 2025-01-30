@@ -193,7 +193,14 @@ def eval_model(
 
     if show_confusion_matrix:
         fig, ax = plt.subplots(figsize=(30, 30))
-        ConfusionMatrixDisplay.from_predictions(all_targets, all_predictions, ax=ax)
+        ConfusionMatrixDisplay.from_predictions(
+            all_targets,
+            all_predictions,
+            ax=ax,
+            display_labels=dataset.classes,
+            xticks_rotation="vertical",
+            cmap="Blues",
+        )
         plt.show()
 
         # store confusion matrix plot in model directory
