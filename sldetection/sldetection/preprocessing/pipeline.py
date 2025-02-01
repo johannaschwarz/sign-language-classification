@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 from sldetection.preprocessing.landmark_extractor import (
     FaceLandmarkExtractor,
     HandLandmarkExtractor,
+    HolisticLandmarkExtractor,
     LandmarkExtractor,
     PoseExtractor,
 )
@@ -128,7 +129,7 @@ def main():
         "pose": PoseExtractor(str(POSE_EXTRACTOR_MODEL)),
         "hand": HandLandmarkExtractor(str(HAND_LANDMARK_EXTRACTOR_MODEL)),
         "face": FaceLandmarkExtractor(str(FACE_LANDMARK_EXTRACTOR_MODEL)),
-        # "holistic": HolisticLandmarkExtractor(),
+        "holistic": HolisticLandmarkExtractor(extract=["hand"]),
     }
 
     if len(sys.argv) < 2:

@@ -402,6 +402,15 @@ class HolisticLandmarkExtractor(LandmarkExtractor):
     _NUMBER_OF_POSE_LANDMARKS = 33
     _NUMBER_OF_HAND_LANDMARKS = 21
 
+    def __init__(self, extract=None):
+        """
+        :param extract: list of strings to specify which landmarks to extract. Available: pose, hand.
+        """
+        if extract is None:
+            extract = ["pose", "hand"]
+
+        self.extract = extract
+
     def _create_landmarker(self):
         """
         :returns: The mediapipe pose landmark detector
@@ -458,12 +467,88 @@ class HolisticLandmarkExtractor(LandmarkExtractor):
     ) -> np.ndarray:
         """
         Converts mediapipe holistic landmarks to features.
-        The Normalized Hand and Pose Landmarks are used for the output.
+        The Normalized Landmarks are used for the output.
+        Landmarks are ordered as follows: pose, left hand, right hand.
+        Hand and/or pose landmarks are used in output depending on the extract parameter of the class.
 
         :param landmarks: list of mediapipe landmark results
         :returns: np.ndarray of features
         """
+        if self.extract == ["pose"]:
+            return self._mediapipe_to_pose_features(landmark_results)
+        elif self.extract == ["hand"]:
+            return self._mediapipe_to_hand_features(landmark_results)
+        elif self.extract == ["pose", "hand"]:
+            return self._mediapipe_to_hand_and_pose_features(landmark_results)
 
+    def _mediapipe_to_hand_features(
+        self,
+        landmark_results: list[HolisticLandmarkerResult],
+    ) -> np.ndarray:
+        """
+        Converts mediapipe holistic landmarks to features.
+        Only the Normalized Hand Landmarks are used for the output.
+
+        :param landmarks: list of mediapipe landmark results
+        :returns: np.ndarray of features
+        """
+        temporal_features = []
+        for landmark_result in landmark_results:
+            features = np.zeros((2 * self._NUMBER_OF_HAND_LANDMARKS, 3)) - 1
+
+            if landmark_result.left_hand_landmarks:
+                features[: self._NUMBER_OF_HAND_LANDMARKS] = (
+                    self._landmarks_to_features(
+                        landmark_result.left_hand_landmarks.landmark
+                    )
+                )
+
+            if landmark_result.right_hand_landmarks:
+                features[
+                    self._NUMBER_OF_HAND_LANDMARKS : self._NUMBER_OF_HAND_LANDMARKS * 2
+                ] = self._landmarks_to_features(
+                    landmark_result.right_hand_landmarks.landmark
+                )
+
+            temporal_features.append(features)
+
+        return np.array(temporal_features)
+
+    def _mediapipe_to_pose_features(
+        self,
+        landmark_results: list[HolisticLandmarkerResult],
+    ) -> np.ndarray:
+        """
+        Converts mediapipe holistic landmarks to features.
+        Only the Normalized Pose Landmarks are used for the output.
+
+        :param landmarks: list of mediapipe landmark results
+        :returns: np.ndarray of features
+        """
+        temporal_features = []
+        for landmark_result in landmark_results:
+            features = np.zeros((self._NUMBER_OF_POSE_LANDMARKS, 3)) - 1
+
+            if landmark_result.pose_landmarks:
+                features = self._landmarks_to_features(
+                    landmark_result.pose_landmarks[0]
+                )
+
+            temporal_features.append(features)
+
+        return np.array(temporal_features)
+
+    def _mediapipe_to_hand_and_pose_features(
+        self,
+        landmark_results: list[HolisticLandmarkerResult],
+    ) -> np.ndarray:
+        """
+        Converts mediapipe holistic landmarks to features.
+        The Normalized Landmarks of pose and hand are used for the output.
+
+        :param landmarks: list of mediapipe landmark results
+        :returns: np.ndarray of features
+        """
         temporal_features = []
         for landmark_result in landmark_results:
             features = (
