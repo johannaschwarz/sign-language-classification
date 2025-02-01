@@ -188,7 +188,12 @@ def eval_model(
     else:
         logging.info(
             "\n"
-            + classification_report(all_targets, all_predictions, zero_division=0.0)
+            + classification_report(
+                all_targets,
+                all_predictions,
+                zero_division=0.0,
+                target_names=dataset.classes,
+            )
         )
 
     if show_confusion_matrix:
