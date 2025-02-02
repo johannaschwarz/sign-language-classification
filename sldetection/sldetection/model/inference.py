@@ -12,10 +12,12 @@ from sldetection.model.spoter_model_adapted import SPOTER_NoPE_batchFirst
 from sldetection.model.utils import select_device
 from sldetection.preprocessing.dataset import SignLanguageDataset
 from sldetection.preprocessing.landmark_extractor import (
+    FaceLandmarkExtractor,
     HandLandmarkExtractor,
     PoseExtractor,
 )
 from sldetection.preprocessing.pipeline import (
+    FACE_LANDMARK_EXTRACTOR_MODEL,
     HAND_LANDMARK_EXTRACTOR_MODEL,
     POSE_EXTRACTOR_MODEL,
     extract_landmarks_from_video,
@@ -40,7 +42,9 @@ class Inferrer:
         match model_params["model_class"]:
             case "BaselineTransformer":
                 self.model = BaselineTransformer(
-                    model_params["num_features"], model_params["num_classes"]
+                    model_params["num_features"],
+                    model_params["num_classes"],
+                    num_heads=model_params["num_heads"],
                 )
             case "SPOTER_NoPE_batchFirst":
                 self.model = SPOTER_NoPE_batchFirst(
@@ -56,6 +60,9 @@ class Inferrer:
         self.pose_extractor = PoseExtractor(POSE_EXTRACTOR_MODEL)
         self.hand_landmark_extractor = HandLandmarkExtractor(
             HAND_LANDMARK_EXTRACTOR_MODEL
+        )
+        self.face_landmark_extractor = FaceLandmarkExtractor(
+            FACE_LANDMARK_EXTRACTOR_MODEL
         )
 
         self.device = select_device()
@@ -82,10 +89,14 @@ class Inferrer:
         hand_landmarks = extract_landmarks_from_video(
             self.hand_landmark_extractor, video_path
         )
+        face_landmarks = extract_landmarks_from_video(
+            self.face_landmark_extractor, video_path
+        )
 
         features = (
             SignLanguageDataset.landmarks_to_features(
-                [pose_landmarks, hand_landmarks], feature_types=["pose", "hand"]
+                [pose_landmarks, hand_landmarks, face_landmarks],
+                feature_types=["pose", "hand", "face"],
             )
             .unsqueeze(0)
             .to(self.device)

@@ -1,3 +1,4 @@
+import asyncio
 import os
 import tempfile
 from enum import StrEnum
@@ -31,8 +32,8 @@ inferrers = {
 }
 
 
-@post("/infer")
-async def handle_file_upload(
+@post("/infer", sync_to_thread=True)
+def handle_file_upload(
     data: Annotated[UploadFile, Body(media_type=RequestEncodingType.MULTI_PART)],
     language: LanguageModels,
 ) -> dict[str, list[tuple[str, float]]]:
@@ -49,15 +50,15 @@ async def handle_file_upload(
         )
 
     with tempfile.NamedTemporaryFile(suffix=".mp4") as temp:
-        temp.write(await data.read())
+        temp.write(asyncio.run(data.read()))
         temp.flush()
         top_five = inferrer.inference_on_video(Path(temp.name))
 
     return {"top_five": top_five}
 
 
-@post("/draw_landmarks")
-async def handle_file_upload_with_landmarks(
+@post("/draw_landmarks", sync_to_thread=True)
+def handle_file_upload_with_landmarks(
     data: Annotated[UploadFile, Body(media_type=RequestEncodingType.MULTI_PART)],
     language: LanguageModels,
 ) -> File:
@@ -74,7 +75,7 @@ async def handle_file_upload_with_landmarks(
         )
 
     with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as temp:
-        temp.write(await data.read())
+        temp.write(asyncio.run(data.read()))
         temp.flush()
         video_with_landmarks_path = inferrer.draw_landmarks_on_video(Path(temp.name))
 
