@@ -37,7 +37,7 @@ class SignLanguageDataset(Dataset):
     Each feature vector will be a concatenation of the different landmarks.
     """
 
-    KEEP_POSE_LANDMARKS = [11, 12, 13, 14, 15, 16]
+    KEEP_POSE_LANDMARKS = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
     KEEP_FACE_LANDMARKS = [
         # right brow
         70,
