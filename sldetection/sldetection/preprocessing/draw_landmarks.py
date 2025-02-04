@@ -98,11 +98,7 @@ def main():
             OUTPUT_PATH, f"{video_filename}_{extractor_name}.mp4"
         )
 
-        keep_landmarks = None
-        if extractor_name == "pose":
-            keep_landmarks = SignLanguageDataset.KEEP_POSE_LANDMARKS
-        elif extractor_name == "face":
-            keep_landmarks = SignLanguageDataset.KEEP_FACE_LANDMARKS
+        keep_landmarks = SignLanguageDataset.KEEP_LANDMARKS.get(extractor_name)
 
         extractor.create_output_video_with_landmarks(
             frames,

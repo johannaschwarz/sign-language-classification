@@ -35,10 +35,13 @@ class Inferrer:
     def __init__(self, model_spec_path: Path):
         """
         Initializes the Inferrer.
+
+        :param model_spec_path: Path to the model specification file that contains the model parameters and information about the data.
         """
         with model_spec_path.open("r") as f:
             model_params = json.load(f)
 
+        # Initialize model class according to the model spec file
         match model_params["model_class"]:
             case "BaselineTransformer":
                 self.model = BaselineTransformer(
@@ -57,13 +60,21 @@ class Inferrer:
                     f"Model class {model_params['model_class']} not supported"
                 )
 
-        self.pose_extractor = PoseExtractor(POSE_EXTRACTOR_MODEL)
-        self.hand_landmark_extractor = HandLandmarkExtractor(
-            HAND_LANDMARK_EXTRACTOR_MODEL
-        )
-        self.face_landmark_extractor = FaceLandmarkExtractor(
-            FACE_LANDMARK_EXTRACTOR_MODEL
-        )
+        #  Initialize the landmark extractors according to the model spec file
+        self.extractors = {}
+        for landmark_type in model_params["landmark_types"]:
+            if landmark_type == "pose":
+                self.extractors["pose"] = PoseExtractor(POSE_EXTRACTOR_MODEL)
+            elif landmark_type == "hand":
+                self.extractors["hand"] = HandLandmarkExtractor(
+                    HAND_LANDMARK_EXTRACTOR_MODEL
+                )
+            elif landmark_type == "face":
+                self.extractors["face"] = FaceLandmarkExtractor(
+                    FACE_LANDMARK_EXTRACTOR_MODEL
+                )
+            else:
+                raise ValueError(f"Landmark type {landmark_type} not supported")
 
         self.device = select_device()
         self.model.load_state_dict(
@@ -85,18 +96,14 @@ class Inferrer:
         :param video_path: Path to the video file.
         :return: The top five predictions and their respective probabilities.
         """
-        pose_landmarks = extract_landmarks_from_video(self.pose_extractor, video_path)
-        hand_landmarks = extract_landmarks_from_video(
-            self.hand_landmark_extractor, video_path
-        )
-        face_landmarks = extract_landmarks_from_video(
-            self.face_landmark_extractor, video_path
-        )
+        landmarks = [
+            extract_landmarks_from_video(extractor, video_path)
+            for extractor in self.extractors.values()
+        ]
 
         features = (
             SignLanguageDataset.landmarks_to_features(
-                [pose_landmarks, hand_landmarks, face_landmarks],
-                feature_types=["pose", "hand", "face"],
+                landmarks, feature_types=list(self.extractors.keys())
             )
             .unsqueeze(0)
             .to(self.device)
@@ -123,23 +130,17 @@ class Inferrer:
         :param video_path: Path to the video file.
         :return: Path to the video file with landmarks drawn on.
         """
-        frames, fps = extract_frames_from_video(Path(video_path))
+        for landmark_type, extractor in self.extractors.items():
 
-        self.pose_extractor.create_output_video_with_landmarks(
-            frames,
-            fps,
-            video_path,
-            codec="H264",
-            keep_landmarks=SignLanguageDataset.KEEP_POSE_LANDMARKS,
-        )
+            frames, fps = extract_frames_from_video(Path(video_path))
 
-        frames, fps = extract_frames_from_video(Path(video_path))
-        self.hand_landmark_extractor.create_output_video_with_landmarks(
-            frames,
-            fps,
-            video_path,
-            codec="H264",
-        )
+            extractor.create_output_video_with_landmarks(
+                frames,
+                fps,
+                video_path,
+                codec="H264",
+                keep_landmarks=SignLanguageDataset.KEEP_LANDMARKS.get(landmark_type),
+            )
 
         return video_path
 
