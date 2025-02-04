@@ -37,72 +37,74 @@ class SignLanguageDataset(Dataset):
     Each feature vector will be a concatenation of the different landmarks.
     """
 
-    KEEP_POSE_LANDMARKS = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
-    KEEP_FACE_LANDMARKS = [
-        # right brow
-        70,
-        63,
-        105,
-        66,
-        107,
-        46,
-        53,
-        52,
-        65,
-        55,
-        # left brow
-        285,
-        295,
-        282,
-        283,
-        276,
-        300,
-        293,
-        334,
-        296,
-        336,
-        # mouth
-        61,
-        146,
-        91,
-        181,
-        84,
-        17,
-        314,
-        405,
-        321,
-        375,
-        291,
-        185,
-        40,
-        39,
-        37,
-        0,
-        267,
-        269,
-        270,
-        409,
-        78,
-        95,
-        88,
-        178,
-        87,
-        14,
-        317,
-        402,
-        318,
-        324,
-        308,
-        191,
-        80,
-        82,
-        81,
-        13,
-        312,
-        311,
-        310,
-        415,
-    ]
+    KEEP_LANDMARKS = {
+        "pose": [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22],
+        "face": [
+            # right brow
+            70,
+            63,
+            105,
+            66,
+            107,
+            46,
+            53,
+            52,
+            65,
+            55,
+            # left brow
+            285,
+            295,
+            282,
+            283,
+            276,
+            300,
+            293,
+            334,
+            296,
+            336,
+            # mouth
+            61,
+            146,
+            91,
+            181,
+            84,
+            17,
+            314,
+            405,
+            321,
+            375,
+            291,
+            185,
+            40,
+            39,
+            37,
+            0,
+            267,
+            269,
+            270,
+            409,
+            78,
+            95,
+            88,
+            178,
+            87,
+            14,
+            317,
+            402,
+            318,
+            324,
+            308,
+            191,
+            80,
+            82,
+            81,
+            13,
+            312,
+            311,
+            310,
+            415,
+        ],
+    }
 
     def __init__(
         self,
@@ -177,17 +179,10 @@ class SignLanguageDataset(Dataset):
         for i, landmarks in enumerate(landmarks_per_type):
             # replace -1 values with 0
             landmarks = np.where(landmarks == -1, 0, landmarks)
+            keep = SignLanguageDataset.KEEP_LANDMARKS.get(feature_types[i])
 
-            if feature_types[i] == "pose":
-                # drop irrelvant pose features
-                features.append(
-                    landmarks[:, SignLanguageDataset.KEEP_POSE_LANDMARKS, :]
-                )
-            elif feature_types[i] == "face":
-                # drop irrelvant face features
-                features.append(
-                    landmarks[:, SignLanguageDataset.KEEP_FACE_LANDMARKS, :]
-                )
+            if keep:
+                features.append(landmarks[:, keep, :])
             else:
                 features.append(landmarks)
 
