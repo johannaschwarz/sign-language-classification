@@ -38,12 +38,15 @@ if "EXTRACTION_OUTPUT_DIR" not in os.environ:
 DATA_PATH = Path(os.getenv("EXTRACTION_OUTPUT_DIR"))
 
 
-def save_model_checkpoint(model: nn.Module, classes: list[str], base: Path) -> None:
+def save_model_checkpoint(
+    model: nn.Module, classes: list[str], feature_spec: list[str], base: Path
+) -> None:
     """
     Saves a model and associated data into the checkpoints directory.
 
     :param model: The model to save
     :param classes: The classes the model was trained on
+    :param feature_spec: The feature specification / landmark types of the model
     :param base: The base path to store the model
 
     :author: Niklas Rousset, Johanna Schwarz
@@ -62,6 +65,7 @@ def save_model_checkpoint(model: nn.Module, classes: list[str], base: Path) -> N
                 "num_classes": len(classes),
                 "model_path": str(Path(*base.parts[1:]) / "parameters.pth"),
                 "classes": classes,
+                "feature_spec": feature_spec,
             },
             f,
         )
@@ -143,7 +147,7 @@ def eval_model(
     show_confusion_matrix: bool = True,
     batch_size: int = 64,
     only_accuracy: bool = False,
-    base: Path = MODEL_CHECKPOINTS,
+    base: Path | None = MODEL_CHECKPOINTS,
 ) -> None:
     """
     Evaluate the given model on the given dataset.
@@ -183,7 +187,7 @@ def eval_model(
 
     if only_accuracy:
         logging.info(
-            f"Accuracy: {classification_report(all_targets, all_predictions,output_dict=True, zero_division=0.0)['accuracy']}"
+            f"Accuracy: {classification_report(all_targets, all_predictions, output_dict=True, zero_division=0.0)['accuracy']}"
         )
     else:
         logging.info(
@@ -209,9 +213,13 @@ def eval_model(
         plt.show()
 
         # store confusion matrix plot in model directory
-        plt.savefig(
-            base / "confusion_matrix.png", dpi=100, bbox_inches="tight", pad_inches=0
-        )
+        if base:
+            plt.savefig(
+                base / "confusion_matrix.png",
+                dpi=100,
+                bbox_inches="tight",
+                pad_inches=0,
+            )
 
 
 def main():
@@ -297,7 +305,12 @@ def main():
     )
     base.mkdir(parents=True, exist_ok=True)
 
-    save_model_checkpoint(model, data.classes, base)
+    save_model_checkpoint(
+        model=model,
+        classes=data.classes,
+        feature_spec=[landmark_type.name for landmark_type in data_paths],
+        base=base,
+    )
 
     logging.info("Starting evaluation...")
     eval_model(model, test, batch_size=args.batch_size, base=base)
