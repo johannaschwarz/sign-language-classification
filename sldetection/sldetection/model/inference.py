@@ -62,7 +62,7 @@ class Inferrer:
 
         #  Initialize the landmark extractors according to the model spec file
         self.extractors = {}
-        for landmark_type in model_params["landmark_types"]:
+        for landmark_type in model_params["feature_spec"]:
             if landmark_type == "pose":
                 self.extractors["pose"] = PoseExtractor(POSE_EXTRACTOR_MODEL)
             elif landmark_type == "hand":
