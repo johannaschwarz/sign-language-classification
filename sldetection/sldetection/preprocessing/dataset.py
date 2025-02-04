@@ -1,6 +1,5 @@
 import json
 from dataclasses import dataclass
-from functools import cached_property
 from pathlib import Path
 from typing import Any
 
@@ -113,12 +112,15 @@ class SignLanguageDataset(Dataset):
         split: list[str] | str | None = None,
         transform=None,
         target_transform=None,
+        classes: list[str] | None = None,
     ) -> None:
         """
         :param feature_paths: List of paths to directories containing the features extracted from the videos
         :param ground_truth: List of VideoData objects containing the ground truth information and the video IDs
+        :param split: Optional split to filter the videos
         :param transform: Optional transform to be applied to the features
         :param target_transform: Optional transform to be applied to the target
+        :param classes: Optional list of classes. Can be used to specify class indices.
 
         :author: Niklas Rousset
         """
@@ -142,6 +144,14 @@ class SignLanguageDataset(Dataset):
             ):
                 self._videos.append(video)
 
+        self.classes = list(set(video.gloss for video in self._videos))
+        if classes:
+            if set(classes) != set(self.classes):
+                raise ValueError(
+                    "The provided classes do not match the classes in the dataset"
+                )
+            self.classes = classes
+
     def __len__(self) -> int:
         """
         Get the number of videos in the dataset
@@ -149,13 +159,6 @@ class SignLanguageDataset(Dataset):
         :return: Number of videos in the dataset
         """
         return len(self._videos)
-
-    @cached_property
-    def classes(self) -> list[str]:
-        """
-        Get a list of all classes in the dataset
-        """
-        return list(set(video.gloss for video in self._videos))
 
     @staticmethod
     def landmarks_to_features(

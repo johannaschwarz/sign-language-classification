@@ -24,6 +24,11 @@ tasks:
     cmds:
       - poetry run python -m sldetection.model.inference {{.CLI_ARGS}}
 
+  evaluate:
+    desc: "Evaluates the model"
+    cmds:
+      - poetry run python -m sldetection.model.eval_checkpoint {{.CLI_ARGS}}
+
   install:
     desc: "Install the project"
     cmds:
