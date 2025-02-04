@@ -89,6 +89,14 @@ task model:train -- --help
 Models will be stored in `models/checkpoints`.
 If you want to use a model for inference, copy the `model.json` file from the respective checkpoint to `models/inference_model.json`
 
+#### Evaluating
+
+To reproduce metrics and the confusion matrix after training, you can use the following task:
+
+```bash
+task model:evaluate -- -m models/best_wlasl_batch_size_8/model.json --split test
+```
+
 #### Inference
 
 The video file is expected to be stored in the `VIDEO_DATA_DIR`.

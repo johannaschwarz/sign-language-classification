@@ -31,7 +31,11 @@ def main():
         help="Dataset split (train, val, test)",
     )
     args = parser.parse_args()
+
     model_spec_path = Path(args.model)
+    if not model_spec_path.is_absolute():
+        # Assume the model spec path is relative to the root of the repository
+        model_spec_path = Path("..") / model_spec_path
 
     inferrer = Inferrer(model_spec_path)
 
@@ -50,7 +54,7 @@ def main():
     eval_model(
         inferrer.model,
         dataset=dataset,
-        batch_size=1,
+        batch_size=4,
         show_confusion_matrix=True,
         base=None,
     )
