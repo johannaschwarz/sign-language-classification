@@ -5,6 +5,7 @@ __pycache__
 # model files
 models/*
 !models/best_wlasl
+!models/best_wlasl_batch_size_8
 !models/best_avasag
 !models/dgs_inference_model.json
 !models/asl_inference_model.json
