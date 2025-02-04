@@ -48,8 +48,8 @@ class BaselineTransformer(nn.Module):
         Initializes the model with the number of features and classes.
 
         :param num_features: Number of features in the input
-        :param d_model: Dimension of the model
         :param num_classes: Number of classes in the output
+        :param num_heads: Number of attention heads
         """
         super().__init__()
         self.in_features = num_features
