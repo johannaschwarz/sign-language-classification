@@ -4,7 +4,7 @@
     "num_heads": 6,
     "num_classes": 100,
     "model_path": "models/best_avasag/parameters.pth",
-    "landmark_types": [
+    "feature_spec": [
         "pose",
         "hand"
     ],
