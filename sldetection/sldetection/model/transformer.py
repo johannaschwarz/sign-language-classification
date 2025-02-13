@@ -57,11 +57,10 @@ class Transformer(nn.Module):
 
         self.positional_encoding = PositionalEncoding(num_features)
 
-        self.encoder_layer = nn.Transformer(
+        self.transformer = nn.Transformer(
             d_model=num_features, nhead=num_heads, batch_first=True
         )
 
-        self.encoder = nn.TransformerEncoder(self.encoder_layer, num_layers=6)
         self.linear = nn.Linear(num_features, num_classes)
 
     def to(self, device):
@@ -70,8 +69,7 @@ class Transformer(nn.Module):
         return self
 
     def forward(self, x, mask):
-        x = self.positional_encoding(x)
-        x = self.encoder(x, src_key_padding_mask=mask)
+        x = self.transformer(x)
         x = x.mean(dim=1)
         x = self.linear(x)
         return x
