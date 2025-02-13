@@ -61,6 +61,7 @@ class SPOTER(nn.Module):
     def __init__(self, num_classes, hidden_dim=55, num_heads=8):
         super().__init__()
         self.in_features = hidden_dim
+        self.num_heads = num_heads
 
         self.row_embed = nn.Parameter(torch.rand(50, hidden_dim))
         self.pos = nn.Parameter(
@@ -80,7 +81,7 @@ class SPOTER(nn.Module):
             custom_decoder_layer, self.transformer.decoder.num_layers
         )
 
-    def forward(self, inputs):
+    def forward(self, inputs, *args):
         inputs = inputs.squeeze(0)
         h = torch.unsqueeze(inputs.flatten(start_dim=1), 1).float()
         h = self.transformer(self.pos + h, self.class_query.unsqueeze(0)).transpose(

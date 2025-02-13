@@ -31,7 +31,7 @@ class PositionalEncoding(nn.Module):
         return x + self.pe[: x.size(0), :, :]
 
 
-class BaselineTransformer(nn.Module):
+class Encoder(nn.Module):
     """
     Baseline model using a transformer encoder.
 

@@ -7,7 +7,7 @@ from pathlib import Path
 import torch
 from dotenv import load_dotenv
 
-from sldetection.model.baseline import BaselineTransformer
+from sldetection.model.encoder import Encoder
 from sldetection.model.spoter_model_adapted import SPOTER_NoPE_batchFirst
 from sldetection.model.utils import select_device
 from sldetection.preprocessing.dataset import SignLanguageDataset
@@ -42,23 +42,11 @@ class Inferrer:
             model_params = json.load(f)
 
         # Initialize model class according to the model spec file
-        match model_params["model_class"]:
-            case "BaselineTransformer":
-                self.model = BaselineTransformer(
-                    model_params["num_features"],
-                    model_params["num_classes"],
-                    num_heads=model_params["num_heads"],
-                )
-            case "SPOTER_NoPE_batchFirst":
-                self.model = SPOTER_NoPE_batchFirst(
-                    num_classes=model_params["num_classes"],
-                    hidden_dim=model_params["num_features"],
-                    n_heads=model_params["num_heads"],
-                )
-            case _:
-                raise ValueError(
-                    f"Model class {model_params['model_class']} not supported"
-                )
+        self.model = Encoder(
+            model_params["num_features"],
+            model_params["num_classes"],
+            num_heads=model_params["num_heads"],
+        )
 
         #  Initialize the landmark extractors according to the model spec file
         self.extractors = {}

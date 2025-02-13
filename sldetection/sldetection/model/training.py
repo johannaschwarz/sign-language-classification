@@ -13,6 +13,7 @@ from sklearn.metrics import ConfusionMatrixDisplay, classification_report
 from torch import nn
 from torch.utils.data import DataLoader
 
+from sldetection.model.encoder import Encoder
 from sldetection.model.baseline import BaselineTransformer
 from sldetection.model.utils import select_device
 from sldetection.preprocessing.dataset import (
@@ -288,7 +289,7 @@ def main():
     logging.info(f"Test data count: {len(test)}")
     logging.info(f"Feature vector size: {data[0][0].shape[1]}")
 
-    model = BaselineTransformer(data[0][0].shape[1], len(data.classes), num_heads=6)
+    model = Encoder(data[0][0].shape[1], len(data.classes), num_heads=6)
     # model = SPOTER(len(data.classes), train[0][0].shape[1])
     # model = SPOTER_NoPE_batchFirst(len(data.classes), train[0][0].shape[1], 8)
     # args.batch_size = 1  # spoter in its current form only supports batch size 1
