@@ -33,7 +33,7 @@ class PositionalEncoding(nn.Module):
 
 class Encoder(nn.Module):
     """
-    Baseline model using a transformer encoder.
+    Model with PE using a transformer encoder.
 
     :authors: Johanna Schwarz, Niklas Rousset
     """
