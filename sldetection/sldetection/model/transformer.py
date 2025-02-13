@@ -56,9 +56,14 @@ class Transformer(nn.Module):
         self.num_heads = num_heads
 
         self.positional_encoding = PositionalEncoding(num_features)
+        self.class_query = nn.Parameter(torch.rand(1, num_features))
 
         self.transformer = nn.Transformer(
-            d_model=num_features, nhead=num_heads, batch_first=True
+            d_model=num_features,
+            nhead=num_heads,
+            num_encoder_layers=6,
+            num_decoder_layers=6,
+            batch_first=True,
         )
 
         self.linear = nn.Linear(num_features, num_classes)
@@ -69,7 +74,17 @@ class Transformer(nn.Module):
         return self
 
     def forward(self, x, mask):
-        x = self.transformer(x)
+        class_query_repeated = self.class_query.repeat(
+            x.shape[0], 1
+        ).float()  # create a copy of the query in batch size
+        class_query_repeated = class_query_repeated.unsqueeze(1)
+
+        x = self.positional_encoding(x)
+        x = self.transformer(
+            x,
+            class_query_repeated,
+            src_key_padding_mask=mask,
+        )
         x = x.mean(dim=1)
         x = self.linear(x)
         return x
