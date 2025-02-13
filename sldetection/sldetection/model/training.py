@@ -234,14 +234,14 @@ def main():
         "-e",
         "--epochs",
         type=int,
-        default=100,
+        default=150,
         help="Number of epochs to train the model",
     )
     parser.add_argument(
         "-b",
         "--batch-size",
         type=int,
-        default=64,
+        default=1,
         help="Batch size to use for training",
     )
     parser.add_argument(
