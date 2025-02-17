@@ -39,8 +39,9 @@
     <div id="Record" class="tabcontent hidden">
       <h2>Record a Video</h2>
       <div class="center">
+        <button class="btn" id="recordNewBtn">Create New Recording</button>
         <video id="liveView" autoplay muted class="hidden" width="100%"></video>
-        <button class="btn" id="recordToggleBtn">Start Recording</button>
+        <button class="btn hidden" id="recordToggleBtn">Start Recording</button>
 
         <div id="videoPreviewContainer" class="hidden">
           <video id="videoPreview" controls width="100%"></video>
@@ -79,6 +80,7 @@
 
     // Recording elements
     const liveView = document.getElementById('liveView');
+    const recordNewBtn = document.getElementById('recordNewBtn');
     const recordToggleBtn = document.getElementById('recordToggleBtn');
     const uploadRecordedBtn = document.getElementById('uploadRecordedBtn');
     const videoPreview = document.getElementById('videoPreview');
@@ -123,6 +125,21 @@
       }
     }
 
+    // show recording controls when create new recording button is clicked
+    recordNewBtn.addEventListener('click', () => {
+      showRecordingControls();
+    });
+
+    async function showRecordingControls() {
+      if (!stream) {
+        await initializeCamera();
+      }
+
+      liveView.classList.remove('hidden');
+      recordToggleBtn.classList.remove('hidden');
+      recordNewBtn.classList.add('hidden');
+    }
+
     // Toggle recording state
     recordToggleBtn.addEventListener('click', () => {
       if (!isRecording) {
@@ -133,12 +150,6 @@
     });
 
     async function startRecording() {
-      if (!stream) {
-        await initializeCamera();
-      }
-
-      liveView.classList.remove('hidden');
-
       recordedChunks = [];
       mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/mp4' });
 
@@ -176,10 +187,14 @@
       console.log('Recording started.');
 
       recordToggleBtn.textContent = 'Stop Recording';
+      recordToggleBtn.style.backgroundColor = 'red';
+      recordToggleBtn.style.opacity = '0.8';
     }
 
     function stopRecording() {
       liveView.classList.add('hidden');
+      recordToggleBtn.classList.add('hidden');
+      recordNewBtn.classList.remove('hidden');
 
       mediaRecorder.stop();
       isRecording = false;
