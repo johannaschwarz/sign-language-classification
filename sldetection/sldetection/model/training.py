@@ -257,8 +257,8 @@ def main():
 
     data_paths = [
         Path(DATA_PATH, "pose"),
-        Path(DATA_PATH, "hand_single_landmarker"),
-        # Path(DATA_PATH, "face"),
+        Path(DATA_PATH, "hand"),
+        Path(DATA_PATH, "face"),
     ]
 
     train = data = SignLanguageDataset(
