@@ -21,6 +21,8 @@ This command automatically installs the dependencies in the sldetection and serv
 task install
 ```
 
+_Hint: if poetry does'nt find your python3.11 installation you can use_ `poetry env use <path to python3.11>` _in the subdirectories /sldetection and /server._
+
 #### Download other requirements (mediapipe models)
 
 ```bash
