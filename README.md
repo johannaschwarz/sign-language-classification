@@ -106,7 +106,3 @@ The video file is expected to be stored in the `VIDEO_DATA_DIR`.
 ```bash
 task model:inference -- 66246.mp4
 ```
-
-## Documentation
-
-- [Dataset "research"](docs/datasets.md)
