@@ -2,13 +2,14 @@ import json
 import logging
 import os
 import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import torch
 from dotenv import load_dotenv
 
 from sldetection.model.encoder import Encoder
-from sldetection.model.spoter_model_adapted import SPOTER_NoPE_batchFirst
 from sldetection.model.utils import select_device
 from sldetection.preprocessing.dataset import SignLanguageDataset
 from sldetection.preprocessing.landmark_extractor import (
@@ -84,10 +85,17 @@ class Inferrer:
         :param video_path: Path to the video file.
         :return: The top five predictions and their respective probabilities.
         """
-        landmarks = [
-            extract_landmarks_from_video(extractor, video_path)
-            for extractor in self.extractors.values()
-        ]
+        extraction_start_time = time.time()
+        with ThreadPoolExecutor() as executor:
+            landmarks = list(
+                executor.map(
+                    lambda extractor: extract_landmarks_from_video(
+                        extractor, video_path
+                    ),
+                    self.extractors.values(),
+                )
+            )
+        extraction_end_time = time.time()
 
         features = (
             SignLanguageDataset.landmarks_to_features(
@@ -97,11 +105,19 @@ class Inferrer:
             .to(self.device)
         )
 
+        classification_start_time = time.time()
         with torch.no_grad():
             output = self.model(
                 features,
                 torch.tensor([False] * features.shape[1]).unsqueeze(0).to(self.device),
             )
+        classification_end_time = time.time()
+
+        logging.info(
+            f"Landmark extraction took {extraction_end_time - extraction_start_time:.2f} seconds\n"
+            f"Classification took {classification_end_time - classification_start_time:.2f} seconds\n"
+            f"Full-inference took: {classification_end_time - extraction_start_time:.2f} seconds"
+        )
 
         probabilities = torch.softmax(output, dim=1).squeeze(0).cpu().numpy()
         top_5_indices = probabilities.argsort()[-5:][::-1]
