@@ -10,13 +10,12 @@ authors = [
 [tool.poetry.dependencies]
 python = "~=3.11.0"
 mediapipe = "^0.10.18"
-opencv-python = "^4.10.0.84"
 pandas = "^2.2.3"
 torch = "^2.5.1"
 python-dotenv = "^1.0.1"
-tqdm = "^4.67.1"
 scikit-learn = "^1.6.0"
 matplotlib = "^3.10.0"
+opencv-python-headless = "^4.11.0.86"
 
 
 [tool.poetry.group.dev.dependencies]

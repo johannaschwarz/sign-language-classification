@@ -142,7 +142,6 @@ class Inferrer:
                 frames,
                 fps,
                 video_path,
-                codec="H264",
                 keep_landmarks=SignLanguageDataset.KEEP_LANDMARKS.get(landmark_type),
             )
 

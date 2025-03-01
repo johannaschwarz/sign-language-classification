@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+import logging
 
 import cv2
 import mediapipe as mp
@@ -105,7 +106,7 @@ class LandmarkExtractor(ABC):
         input_frames: list[np.ndarray],
         fps: float,
         output_path: str,
-        codec="mp4v",
+        codec="avc1",
         keep_landmarks=None,
     ):
         """
@@ -150,6 +151,17 @@ class LandmarkExtractor(ABC):
 
         fourcc = cv2.VideoWriter_fourcc(*codec)
         out = cv2.VideoWriter(output_path, fourcc, fps, (width, height))
+
+        if not out.isOpened():
+            fourcc = cv2.VideoWriter_fourcc(*"vp09")
+            out = cv2.VideoWriter(output_path, fourcc, fps, (width, height))
+
+            if not out.isOpened():
+                raise ValueError("Could not open video writer")
+            else:
+                logging.warning(
+                    f"Could not open video writer with codec {codec}. Using 'vp09' instead. Performance may be affected."
+                )
 
         for frame, result in zip(input_frames, landmark_results):
             if result:
