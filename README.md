@@ -10,7 +10,7 @@ Recommended Tools:
 
 - [poetry](https://python-poetry.org/)
 - [go-task](https://taskfile.dev/installation/)
-- the frontend only supports video recording in Chromium-based browsers.
+- the frontend only supports video recording in Chromium-based browsers (Firefox can't record mp4 videos, and webm support wasn't added to this application).
 
 ### Installing requirements
 
