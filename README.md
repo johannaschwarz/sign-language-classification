@@ -10,7 +10,6 @@ Recommended Tools:
 
 - [poetry](https://python-poetry.org/)
 - [go-task](https://taskfile.dev/installation/)
-- the frontend only supports video recording in Chromium-based browsers or Safari.
 
 ### Installing requirements
 
@@ -59,6 +58,8 @@ task server:run
 ```
 
 #### Run Frontend Client
+
+Note: The frontend only supports video recording in Chromium-based browsers or Safari.
 
 ```bash
 task client:run
