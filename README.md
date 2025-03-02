@@ -10,7 +10,6 @@ Recommended Tools:
 
 - [poetry](https://python-poetry.org/)
 - [go-task](https://taskfile.dev/installation/)
-- the frontend only supports video recording in Chromium-based browsers (Firefox can't record mp4 videos, and webm support wasn't added to this application).
 
 ### Installing requirements
 
@@ -60,6 +59,8 @@ task server:run
 
 #### Run Frontend Client
 
+**Note:** The frontend only supports video recording in Chromium-based browsers or Safari. Firefox can't record mp4 videos, and webm support wasn't added to this application.
+
 ```bash
 task client:run
 ```
@@ -97,7 +98,7 @@ If you want to use a model for inference, copy the `model.json` file from the re
 To reproduce metrics and the confusion matrix after training, you can use the following task:
 
 ```bash
-task model:evaluate -- -m models/best_wlasl_batch_size_8/model.json --split test
+task model:evaluate -- -m models/asl_inference_model.json --split test
 ```
 
 #### Inference
