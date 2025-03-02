@@ -7,4 +7,4 @@ We also prepared a subset of the data (`./WLASL_v0.3_subset100.json`) which cont
 
 ## Using preprocessed data
 
-Alternatively you can download videos already preprocessed by us to start training directly. These represent the WLASL100 Subset and can be found in the [megastore](https://megastore.rz.uni-augsburg.de/get/b6g4D0_5At/).
+Alternatively you can download videos already preprocessed by us to start training directly. These represent the WLASL100 Subset and can be found in the [megastore](https://megastore.rz.uni-augsburg.de/get/40VAcApzOl/).
