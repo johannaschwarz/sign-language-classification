@@ -97,7 +97,7 @@ If you want to use a model for inference, copy the `model.json` file from the re
 To reproduce metrics and the confusion matrix after training, you can use the following task:
 
 ```bash
-task model:evaluate -- -m models/asl_inference_model --split test
+task model:evaluate -- -m models/asl_inference_model.json --split test
 ```
 
 #### Inference
