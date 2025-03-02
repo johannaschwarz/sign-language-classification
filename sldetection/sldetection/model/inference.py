@@ -167,10 +167,10 @@ def main():
     model_spec_path = Path("..", "models", "asl_inference_model.json")
 
     inferrer = Inferrer(model_spec_path)
-    prediction, confidence = inferrer.inference_on_video(video_path)
+    top_five = inferrer.inference_on_video(video_path)
 
     logging.info(
-        f" Prediction: {prediction}, Confidence: {round(confidence * 100, 2)}%"
+        f"Top five predictions for video {video_path} are: {top_five}"
     )
 
 
